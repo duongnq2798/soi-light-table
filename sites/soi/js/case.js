@@ -73,6 +73,7 @@ export class Case {
     this.now = now;
     this.listeners = new Set();
     this.allowedOrigins = new Set(); // origins the visitor agreed to contact, this session
+    this.alwaysOrigins = new Set(); // origins the visitor said not to be asked about again
     this.reset();
   }
 
@@ -284,9 +285,20 @@ export class Case {
 
   // --- asking a desk ------------------------------------------------------------------
 
+  /** Forget one party's answer, so it can be asked again. Consent is asked again too. */
+  forget(key) {
+    if (key === "agency") this.agency = { state: "idle", said: null, comparison: [] };
+    else if (this.desks[key]) this.desks[key] = { state: "idle", cited: [], rejected: [], rules: [], findings: [] };
+    const host = this.deskSources[key]?.host;
+    // "Don't stop me again for this site" stands until the visitor erases the case.
+    if (host && !this.alwaysOrigins.has(host)) this.allowedOrigins.delete(host);
+    this.changed("forgot");
+  }
+
   /** Called by the page when the visitor answers a consent card. */
   noteConsent(origin, decision) {
     if (decision === "allow" || decision === "always") this.allowedOrigins.add(origin);
+    if (decision === "always") this.alwaysOrigins.add(origin);
     for (const key of DESK_KEYS) {
       if (this.deskSources[key]?.host === origin && this.desks[key].state === "idle") {
         this.desks[key].state = decision === "decline" ? "declined" : "asked";
@@ -388,6 +400,7 @@ export class Case {
     if (!check.ok) return check;
     this.reset();
     this.allowedOrigins.clear();
+    this.alwaysOrigins.clear();
     if (this.storage) this.storage.removeItem(Case.KEY);
     this.changed("erased");
     return { ok: true, erased: true };

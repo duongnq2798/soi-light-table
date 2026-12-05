@@ -250,3 +250,18 @@ test("the shipped desk definitions are valid and every check term is one the pag
     }
   }
 });
+
+test("asking again forgets the answer and the one-time consent, but keeps a standing consent", async () => {
+  const { c, sample } = loaded();
+  c.recordTerms(sample.reading);
+  c.noteConsent("sending.test", "allow");
+  await c.applyDeskRules({ desk: "sending", rule_ids: ["vn-l69-a23-4a-service-charge"] });
+  c.forget("sending");
+  assert.equal(c.desks.sending.state, "idle");
+  assert.equal((await c.applyDeskRules({ desk: "sending", rule_ids: ["vn-l69-a23-4a-service-charge"] })).ok, false);
+  c.noteConsent("receiving.test", "always");
+  c.forget("receiving");
+  assert.equal((await c.applyDeskRules({ desk: "receiving", rule_ids: ["jp-lsa-a32-hours"] })).ok, true);
+  c.erase();
+  assert.equal(c.alwaysOrigins.size, 0);
+});

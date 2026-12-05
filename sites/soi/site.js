@@ -21,6 +21,10 @@ export class AssistantMount {
         sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", siteBase).href,
       });
       App.page.attach(booted.engine, booted.trace);
+      // When a partner's bridge needs its own window, ask on the light table, not in the
+      // developer console. Same module URL as the runtime's own import, so one instance.
+      const { setActionWindowPrompt } = await import("./runtime/action-transport.js");
+      setActionWindowPrompt((info) => App.page.askWindow(info));
       status.textContent = booted.engine.publisherFundedLLM
         ? "Agents ready on the scripted demo router (no AI). Add your own key below to use a real model."
         : "Agents ready on your model.";

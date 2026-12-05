@@ -142,6 +142,7 @@ main { max-width: var(--frame); margin: 0 auto; padding: 0 var(--gutter) 4rem; }
 
 .btn { border: 1.5px solid var(--ink); background: var(--sheet); border-radius: 999px; padding: 0.5rem 1.125rem; min-height: 2.75rem; cursor: pointer; font-weight: 500; }
 .btn-primary { background: var(--ink); color: var(--sheet); }
+.btn-small { min-height: 2.25rem; padding: 0.25rem 0.875rem; font-size: 0.875rem; margin-top: 0.5rem; width: fit-content; }
 .btn-danger { background: var(--raise); border-color: var(--raise); color: #fff; }
 .btn-danger-quiet { border-color: var(--raise); color: var(--raise); }
 @media (prefers-reduced-motion: no-preference) { .btn:active, .chip:active { transform: scale(0.98); } }

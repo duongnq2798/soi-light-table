@@ -116,7 +116,7 @@ export class Page {
   }
 
   onCaseChange(what) {
-    if (what === "erased") this.resetRun();
+    if (what === "erased") { this.resetRun(); this.engine?.consent?.clear(); this.engine?.resetHistory?.(); }
     this.render();
     if (what === "desk" || what === "agency") this.sweep();
   }
@@ -157,6 +157,7 @@ export class Page {
     if (!this.case.clauses.length) { this.setStatus(this.t("lamp_empty")); return; }
     this.running = true;
     this.resetRun();
+    for (const key of ["sending", "receiving", "agency"]) this.case.forget(key);
     this.render();
     await this.ready;
     try {
@@ -228,6 +229,71 @@ export class Page {
       this.renderAsked();
       document.querySelector(".ask-card h3")?.focus();
     });
+  }
+
+  /**
+   * A partner's bridge did not answer inside this page in time. The runtime can reach it
+   * in the partner's own window instead, but only from the visitor's click. Show that
+   * choice where the visitor is looking; skipping it fails closed.
+   */
+  askWindow({ url, origin, brand, signal }) {
+    const host = new URL(origin).host;
+    const key = this.siteByHost(host);
+    const step = key && this.steps[key] ? key : null;
+    return new Promise((resolve, reject) => {
+      const card = { label: step ? CONFIG.desks[step].label : brand || host, host, blocked: false };
+      const clear = () => {
+        if (step) this.steps[step].windowCard = null; else this.extraWindow = null;
+        this.renderAsked();
+      };
+      card.skip = () => { signal?.removeEventListener("abort", card.skip); clear(); reject(new Error("Action window cancelled; action not started.")); };
+      card.open = () => {
+        const popup = window.open(url, "_blank", "popup,width=700,height=650");
+        if (!popup) { card.blocked = true; this.renderAsked(); return; }
+        signal?.removeEventListener("abort", card.skip);
+        clear();
+        this.setStatus(this.t("status_ask", { label: card.label }));
+        resolve(popup);
+      };
+      signal?.addEventListener("abort", card.skip, { once: true });
+      if (step) this.steps[step].windowCard = card; else this.extraWindow = card;
+      this.setStatus(this.t("status_window", { label: card.label }));
+      this.renderAsked();
+      document.querySelector(".window-card h3")?.focus();
+    });
+  }
+
+  windowCard(card) {
+    return h("div", { class: "ask-card window-card", role: "group", "aria-labelledby": "window-title" },
+      h("h3", { id: "window-title", tabindex: "-1", text: this.t("win_title", { label: card.label }) }),
+      h("p", { text: this.t("win_text") }),
+      card.blocked ? h("p", { class: "field-error", role: "alert", text: this.t("win_blocked") }) : null,
+      h("div", { class: "ask-actions" },
+        h("button", { class: "btn btn-primary", type: "button", text: this.t("win_open"), onclick: card.open }),
+        h("button", { class: "btn", type: "button", text: this.t("win_skip"), onclick: card.skip })),
+    );
+  }
+
+  /** Ask one party again, in a turn of its own, after it was skipped, declined or unreachable. */
+  async retry(step) {
+    if (this.running || !this.case.terms) return;
+    this.running = true;
+    this.steps[step] = { ui: "working", sent: "", says: "", blocked: null, card: null };
+    this.case.forget(step);
+    this.render();
+    this.setStatus(this.t("status_ask", { label: this.stepLabel(step) }));
+    try {
+      this.steps[step].says = await this.turn(this.stepMessage(step), step);
+      this.steps[step].ui = "done";
+      this.finishedAt = new Date();
+      this.setStatus(this.t("status_done", { time: this.time(this.finishedAt) }));
+    } catch (error) {
+      this.steps[step].ui = "failed";
+      this.setStatus(this.t("status_stopped", { reason: String(error?.message || error) }));
+    } finally {
+      this.running = false;
+      this.render();
+    }
   }
 
   // --- confirmation before anything that cannot be undone ------------------------------
@@ -366,7 +432,7 @@ export class Page {
   // "Who was asked": one lamp per step, lit only when that party really answered.
   stepView(step) {
     const ui = this.steps[step];
-    if (ui.card) return { lamp: "waiting", text: this.t("st_waiting") };
+    if (ui.card || ui.windowCard) return { lamp: "waiting", text: this.t("st_waiting") };
     if (ui.blocked) return { lamp: "off", text: this.t("st_blocked", { why: ui.blocked }) };
     if (step === "read") {
       if (this.case.terms) return { lamp: "lit", text: this.t("st_read", { fees: this.case.terms.fees.length, practices: this.case.terms.practices.length }) };
@@ -414,9 +480,13 @@ export class Page {
           h("details", { class: "asked-says", "data-says": step, hidden: !ui.says, open: Boolean(ui.says) && (this.running || view.lamp !== "lit") },
             h("summary", { text: this.t("agent_says") }), h("p", { class: "says-text", text: ui.says })),
           ui.card ? this.consentCard(ui.card) : null,
+          ui.windowCard ? this.windowCard(ui.windowCard) : null,
+          !this.running && view.lamp === "off" && this.case.terms && step !== "read" && (step !== "agency" || this.agencyKnown())
+            ? h("button", { class: "btn btn-small", type: "button", text: this.t("ask_again"), onclick: () => this.retry(step) }) : null,
         ),
       );
     });
+    if (this.extraWindow) items.push(h("li", { class: "asked-item", "data-lamp": "waiting" }, h("span", { class: "seal seal-ring", "aria-hidden": "true" }), h("div", { class: "asked-body" }, this.windowCard(this.extraWindow))));
     if (this.extraCard) items.push(h("li", { class: "asked-item", "data-lamp": "waiting" }, h("span", { class: "seal seal-ring", "aria-hidden": "true" }), h("div", { class: "asked-body" }, this.consentCard(this.extraCard))));
     list.replaceChildren(...items);
   }
