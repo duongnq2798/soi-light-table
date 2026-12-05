@@ -1,0 +1,89 @@
+{
+  "brand": "Soi",
+  "networks": [
+    {
+      "name": "soi",
+      "front_man": "soi_guide",
+      "hocon": "./soi.network.json",
+      "description": "Hold a work-abroad contract up to the light: Soi reads its terms, asks independent rules desks on other sites what the published rules say, and shows where the contract differs.",
+      "tags": [
+        "agentified-website",
+        "labour-migration",
+        "contract-check",
+        "vietnam",
+        "japan"
+      ],
+      "sample_queries": [
+        "Read the contract on the page and tell me what it does not state.",
+        "Ask the sending-side rules desk about fees for a 36-month technical intern contract, then mark the contract.",
+        "Ask the agency's own assistant what a worker pays in total, and compare it with the contract.",
+        "Erase everything from this tab.",
+        "Is this contract legal? (Soi declines: it compares terms with published rules and says so)"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "%%SOI_ORIGIN%%/scripted-reader/v1",
+    "publisher_funded": true,
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [
+    "%%SENDING_ORIGIN%%",
+    "%%RECEIVING_ORIGIN%%",
+    "%%AGENCY_ORIGIN%%"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Soi calls only the rules desks and the agency site in allowed_peers, each after the visitor agrees on a card that shows the exact request."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "soi",
+    "front_man": "soi_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#16223b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "soi",
+        "front_man": "soi_guide",
+        "aliases": [
+          "soi",
+          "soi_guide"
+        ],
+        "url": "soi"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_case",
+      "record_terms",
+      "apply_desk_rules",
+      "record_agency_answer",
+      "erase_case"
+    ]
+  }
+}

@@ -1,0 +1,817 @@
+// The Soi page: a contract on a light table.
+//
+// One object, App.page, owns the case and draws it. The page's own controls and the
+// agents' actions (site-actions.js) call the same operations on App.page.case.
+// All text from a contract, a desk or an agency goes into the page as text nodes only.
+import { Case, DESK_KEYS } from "./case.js";
+import { RAISE, Money } from "./checks.js";
+import { Redactor } from "./redact.js";
+import { SAMPLES, FX, sampleById } from "./samples.js";
+import { M, fmt, glue, LANGS } from "./messages.js";
+import { CONFIG } from "./config.js";
+
+const HOLD_MS = 600;
+const STEPS = ["read", "sending", "receiving", "agency"];
+
+/** Build an element. Children are nodes or strings; strings become text nodes. */
+function h(tag, attrs = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (value === false || value === null || value === undefined) continue;
+    if (key === "class") node.className = value;
+    else if (key === "text") node.textContent = value;
+    else if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
+    else if (key === "hidden" || key === "open" || key === "disabled") node[key] = Boolean(value);
+    else node.setAttribute(key, value === true ? "" : value);
+  }
+  for (const child of children.flat()) {
+    if (child === null || child === undefined || child === false) continue;
+    node.append(child instanceof Node ? child : document.createTextNode(String(child)));
+  }
+  return node;
+}
+
+export class Page {
+  constructor() {
+    this.lang = Page.firstLang();
+    this.case = new Case({
+      storage: Page.tabStorage(),
+      fx: FX,
+      deskSources: CONFIG.desks,
+      fetchImpl: (url, init) => fetch(url, init),
+    });
+    this.engine = null;
+    this.ready = new Promise((resolve) => { this.markReady = resolve; });
+    this.running = false;
+    this.finishedAt = null;
+    this.steps = Object.fromEntries(STEPS.map((step) => [step, { ui: "idle", sent: "", says: "", blocked: null, card: null }]));
+    this.showOriginal = false;
+    if (!this.case.restore()) this.loadSample(SAMPLES[0].id, { silent: true });
+    this.case.onChange((what) => this.onCaseChange(what));
+  }
+
+  static firstLang() {
+    try {
+      const saved = sessionStorage.getItem("soi.lang");
+      if (LANGS.includes(saved)) return saved;
+    } catch { /* storage blocked */ }
+    return (navigator.language || "en").toLowerCase().startsWith("vi") ? "vi" : "en";
+  }
+
+  static tabStorage() {
+    try { return window.sessionStorage; } catch { return null; }
+  }
+
+  t(key, params) {
+    return fmt(M[this.lang][key] ?? key, params);
+  }
+
+  /** "scripted" while the keyless demo router answers; "model" once the visitor's own model does. */
+  readerKind() {
+    const llm = this.engine?.top?.llm;
+    return !llm || llm.publisherFunded ? "scripted" : "model";
+  }
+
+  // --- numbers as people read them ----------------------------------------------------
+
+  money(amount, currency) {
+    const n = new Intl.NumberFormat(this.lang === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: currency === "USD" ? 2 : 0 }).format(amount);
+    const unit = { JPY: this.lang === "vi" ? "yên" : "yen", USD: "USD", VND: this.lang === "vi" ? "đồng" : "VND" }[currency] || currency;
+    return `${n} ${unit}`;
+  }
+
+  time(date) {
+    return new Intl.DateTimeFormat(this.lang === "vi" ? "vi-VN" : "en-GB", { hour: "2-digit", minute: "2-digit" }).format(date);
+  }
+
+  // --- loading contracts --------------------------------------------------------------
+
+  loadSample(id, { silent = false } = {}) {
+    const sample = sampleById(id);
+    if (!sample) return { ok: false, reason: "There is no such sample." };
+    this.resetRun();
+    const result = this.case.load({ kind: "sample", sampleId: sample.id, title: sample.title.vi, lang: sample.lang, names: sample.names, clauses: sample.clauses });
+    if (!silent) this.render();
+    return result;
+  }
+
+  loadPasted(text, worker, agency) {
+    const names = [];
+    if (worker && worker.trim()) names.push({ value: worker.trim(), tag: "WORKER" });
+    if (agency && agency.trim()) names.push({ value: agency.trim(), tag: "AGENCY" });
+    this.resetRun();
+    const result = this.case.load({ kind: "pasted", title: "", lang: "vi", names, clauses: Case.split(text) });
+    this.render();
+    return result;
+  }
+
+  resetRun() {
+    this.finishedAt = null;
+    for (const step of STEPS) this.steps[step] = { ui: "idle", sent: "", says: "", blocked: null, card: null };
+  }
+
+  /** The agency step applies only when the contract's agency is the one whose site Soi knows. */
+  agencyKnown() {
+    return this.case.source.sampleId === "offer-with-problems";
+  }
+
+  onCaseChange(what) {
+    if (what === "erased") this.resetRun();
+    this.render();
+    if (what === "desk" || what === "agency") this.sweep();
+  }
+
+  // --- the run: one step per turn, each with its own consent ---------------------------
+
+  attach(engine, trace) {
+    this.engine = engine;
+    this.trace = trace;
+    engine.onConsent = (info) => this.askConsent(info);
+    this.defaultReview = engine.onActionConfirm;
+    engine.onActionConfirm = (items) => this.review(items);
+    this.markReady();
+    this.render();
+  }
+
+  stepMessage(step) {
+    const terms = this.case.terms || {};
+    const program = { titp: "technical intern training", ssw: "specified skilled worker" }[terms.program] || "work-abroad";
+    const months = terms.contract_months ? `${terms.contract_months} months` : "unstated length";
+    const reply = this.lang === "vi" ? "Reply in Vietnamese." : "Reply in English.";
+    if (step === "read") {
+      return `Step: read\nAsk term_reader to read the contract on the page and record its terms. Then tell me what the contract does not state.\n${reply}`;
+    }
+    const request = {
+      sending: `Rules on service fee, brokerage fee, deposit, contract content and where to ask, for a ${program} contract of ${months}, Vietnam to Japan.`,
+      receiving: `Rules on penalty, passport, private life, savings, wage deduction, working hours, overtime, where to ask and program change, for a ${program} worker in Japan.`,
+      agency: `What does a worker pay in total for your ${terms.contract_months || 36}-month technical intern program in Japan? Do you ask for a deposit? Who keeps the passport?`,
+    }[step];
+    const what = step === "agency"
+      ? "Ask the agency's own assistant, then record what it said on the page."
+      : `Ask the ${step}-side rules desk, then record the rule ids it gives on the page.`;
+    return `Step: ${step}\n${what}\nRequest: "${request}"\n${reply}`;
+  }
+
+  async run() {
+    if (this.running) return;
+    if (!this.case.clauses.length) { this.setStatus(this.t("lamp_empty")); return; }
+    this.running = true;
+    this.resetRun();
+    this.render();
+    await this.ready;
+    try {
+      for (const step of STEPS) {
+        if (step !== "read" && !this.case.terms) break;
+        if (step === "agency" && !this.agencyKnown()) { this.steps.agency.ui = "skipped"; continue; }
+        this.steps[step].ui = "working";
+        this.setStatus(this.t(step === "read" ? "status_read" : "status_ask", { label: this.stepLabel(step) }));
+        this.renderAsked();
+        this.steps[step].says = await this.turn(this.stepMessage(step), step);
+        this.steps[step].ui = "done";
+        this.render();
+      }
+      this.finishedAt = new Date();
+      this.setStatus(this.t("status_done", { time: this.time(this.finishedAt) }));
+    } catch (error) {
+      this.setStatus(this.t("status_stopped", { reason: String(error?.message || error) }));
+      for (const step of STEPS) if (this.steps[step].ui === "working") this.steps[step].ui = "failed";
+    } finally {
+      this.running = false;
+      this.render();
+      if (this.finishedAt) document.querySelector("#slip-title")?.focus({ preventScroll: true });
+    }
+  }
+
+  /** Run one turn of the agent network and return the front agent's answer. */
+  async turn(message, step) {
+    let text = "";
+    const stream = this.engine.streamTurn(message, {});
+    for await (const event of stream) {
+      if (event.type === "agent.output.delta" && event.visibility === "user") {
+        text += event.delta;
+        this.steps[step].says = text;
+        this.renderSays(step);
+      } else if (event.type === "turn.completed") {
+        text = event.result?.text || text;
+      }
+    }
+    return text.trim();
+  }
+
+  // --- consent: the exact request, before any contact ----------------------------------
+
+  siteByHost(host) {
+    return Object.entries(CONFIG.desks).find(([, site]) => site.host === host)?.[0] || null;
+  }
+
+  askConsent(info) {
+    const key = this.siteByHost(info.peerOrigin);
+    const step = key && this.steps[key] ? key : null;
+    const leak = Redactor.leak(info.requestText || "", this.case.names);
+    if (leak) {
+      // Fail closed: a request that still carries something private is never shown as sendable.
+      if (step) { this.steps[step].blocked = leak; this.steps[step].sent = ""; }
+      this.case.noteConsent(info.peerOrigin, "decline");
+      return Promise.resolve("decline");
+    }
+    return new Promise((resolve) => {
+      const answer = (decision) => {
+        if (step) { this.steps[step].card = null; this.steps[step].sent = decision === "decline" ? "" : info.requestText; }
+        this.extraCard = null;
+        this.case.noteConsent(info.peerOrigin, decision);
+        if (decision !== "decline") this.setStatus(this.t("status_ask", { label: info.peerLabel }));
+        resolve(decision);
+      };
+      const card = { info, answer };
+      if (step) this.steps[step].card = card; else this.extraCard = card;
+      this.setStatus(this.t("status_wait", { label: info.peerLabel }));
+      this.renderAsked();
+      document.querySelector(".ask-card h3")?.focus();
+    });
+  }
+
+  // --- confirmation before anything that cannot be undone ------------------------------
+
+  async review(items) {
+    const own = items.length === 1 && items[0].origin === location.origin && items[0].action === "erase_case";
+    if (!own) return this.defaultReview(items);
+    const check = this.case.checkErase();
+    if (!check.ok) throw new Error(check.reason);
+    return this.openEraseDialog(check, items[0]);
+  }
+
+  openEraseDialog(check, item) {
+    return new Promise((resolve) => {
+      const title = h("h2", { id: "erase-title", tabindex: "-1", text: this.t("erase_title") });
+      const dialog = h("dialog", { class: "confirm", "aria-labelledby": "erase-title" },
+        title,
+        h("p", { text: this.t("erase_sentence") }),
+        h("dl", {},
+          h("dt", { text: this.t("erase_clauses") }), h("dd", { text: String(check.clauses) }),
+          h("dt", { text: this.t("erase_findings") }), h("dd", { text: String(check.findings) })),
+        h("details", {}, h("summary", { text: this.t("tech") }),
+          h("pre", { text: item ? `${item.action} on ${item.origin} (${item.effect})\n${JSON.stringify(item.arguments, null, 2)}` : "erase_case (irreversible)" })),
+        h("div", { class: "confirm-actions" },
+          h("button", { class: "btn btn-danger", text: this.t("erase_confirm"), onclick: () => dialog.close("confirm") }),
+          h("button", { class: "btn", text: this.t("erase_decline"), onclick: () => dialog.close("decline") })),
+      );
+      dialog.addEventListener("close", () => { dialog.remove(); resolve(dialog.returnValue === "confirm"); });
+      document.body.append(dialog);
+      dialog.showModal();
+      title.focus();
+    });
+  }
+
+  /** The page's own Erase button: the same check, dialog and operation as the agent's action. */
+  async eraseFromButton() {
+    const check = this.case.checkErase();
+    if (!check.ok) return;
+    if (await this.openEraseDialog(check, null)) this.case.erase();
+  }
+
+  // --- drawing ------------------------------------------------------------------------
+
+  setStatus(text) {
+    this.status = text;
+    const node = document.querySelector("#lamp-status");
+    if (node) node.textContent = text;
+  }
+
+  stepLabel(step) {
+    return this.t(`step_${step}`);
+  }
+
+  render() {
+    document.documentElement.lang = this.lang;
+    this.renderChrome();
+    this.renderLamp();
+    this.renderAsked();
+    this.renderSheet();
+    this.renderSlip();
+  }
+
+  renderChrome() {
+    const set = (selector, text) => { const node = document.querySelector(selector); if (node) node.textContent = text; };
+    set("#proof-wide", this.t("proof_wide"));
+    set("#proof-narrow", this.t("proof_narrow"));
+    set("#proof-link", this.t("proof_link"));
+    set("#brand-sub", this.t("brand_sub"));
+    set("#question", this.t("question"));
+    set("#lead", this.t("lead"));
+    set("#model-button", this.t("model_button"));
+    set("#asked-heading", this.t("asked_heading"));
+    set("#limits-title", this.t("limits_title"));
+    set("#privacy-title", this.t("privacy_title"));
+    set("#console-title", this.t("console_title"));
+    set("#console-note", this.t("console_note"));
+    set("#footer-text", this.t("footer"));
+    document.querySelector("#table")?.setAttribute("aria-label", this.t("table_label"));
+    const list = (selector, items) => {
+      const node = document.querySelector(selector);
+      if (node) node.replaceChildren(...items.map((item) => h("li", { text: glue(item) })));
+    };
+    list("#limits-list", M[this.lang].limits);
+    list("#privacy-list", M[this.lang].privacy);
+    for (const button of document.querySelectorAll("[data-lang]")) {
+      button.setAttribute("aria-pressed", String(button.dataset.lang === this.lang));
+    }
+    const choose = document.querySelector("#choose");
+    if (choose) {
+      choose.setAttribute("aria-label", this.t("choose_label"));
+      choose.replaceChildren(
+        ...SAMPLES.map((sample) => h("button", {
+          class: "chip", type: "button", "aria-pressed": String(this.case.source.sampleId === sample.id),
+          text: sample.label[this.lang], disabled: this.running, onclick: () => this.loadSample(sample.id),
+        })),
+        h("button", {
+          class: "chip", type: "button", "aria-pressed": String(this.case.source.kind === "pasted"),
+          text: this.t("paste_chip"), disabled: this.running, onclick: () => this.openPaste(),
+        }),
+      );
+    }
+  }
+
+  renderLamp() {
+    const lamp = document.querySelector("#lamp");
+    if (!lamp) return;
+    const label = this.running ? this.t("lamp_running") : this.finishedAt ? this.t("lamp_again") : this.t("lamp_idle");
+    lamp.querySelector(".lamp-label").textContent = label;
+    lamp.setAttribute("aria-busy", String(this.running));
+    lamp.dataset.phase = this.running ? "running" : this.finishedAt ? "done" : "idle";
+    lamp.setAttribute("aria-disabled", String(this.running || !this.case.clauses.length));
+    if (!this.status) this.setStatus(this.t("status_idle"));
+    const reader = document.querySelector("#reader-line");
+    if (reader) {
+      const kind = this.readerKind();
+      const llm = this.engine?.top?.llm;
+      reader.replaceChildren(
+        kind === "scripted" ? this.t("reader_scripted") : this.t("reader_model", { model: this.engine?.callerModel?.() || "your model", host: Page.hostOf(llm?.baseUrl) }),
+        " ",
+        kind === "scripted" ? h("button", { class: "linklike", type: "button", text: this.t("reader_switch"), onclick: () => this.openConsole() }) : null,
+      );
+    }
+  }
+
+  static hostOf(url) {
+    try { return new URL(url).host; } catch { return String(url || ""); }
+  }
+
+  openConsole() {
+    const panel = document.querySelector("#console");
+    panel.open = true;
+    panel.scrollIntoView({ block: "start" });
+    document.querySelector("#console-title")?.focus({ preventScroll: true });
+  }
+
+  // "Who was asked": one lamp per step, lit only when that party really answered.
+  stepView(step) {
+    const ui = this.steps[step];
+    if (ui.card) return { lamp: "waiting", text: this.t("st_waiting") };
+    if (ui.blocked) return { lamp: "off", text: this.t("st_blocked", { why: ui.blocked }) };
+    if (step === "read") {
+      if (this.case.terms) return { lamp: "lit", text: this.t("st_read", { fees: this.case.terms.fees.length, practices: this.case.terms.practices.length }) };
+      if (ui.ui === "working") return { lamp: "working", text: this.t("status_read") };
+      return { lamp: "unlit", text: ui.ui === "done" || ui.ui === "failed" ? this.t("st_notread") : this.t("st_idle") };
+    }
+    if (step === "agency") {
+      if (ui.ui === "skipped" || (!this.agencyKnown() && ui.ui === "idle" && this.finishedAt)) return { lamp: "off", text: this.t("st_skipped_agency") };
+      const agency = this.case.agency;
+      if (agency.state === "answered") {
+        const differs = agency.comparison.filter((c) => c.verdict === "differs").length;
+        return { lamp: "lit", text: differs ? this.t("st_answered", { differs }) : this.t("st_answered_same") };
+      }
+      if (agency.state === "declined") return { lamp: "off", text: this.t("st_declined") };
+      if (ui.ui === "working") return { lamp: "working", text: this.t("st_asking") };
+      if (agency.state === "asked") return { lamp: "unlit", text: this.t("st_asked") };
+      return { lamp: "unlit", text: this.t("st_idle") };
+    }
+    const desk = this.case.desks[step];
+    if (desk.state === "applied") return { lamp: "lit", text: this.t("st_applied", { rules: desk.cited.length, raise: desk.findings.filter((f) => RAISE.has(f.verdict)).length }) };
+    if (desk.state === "nothing") return { lamp: "off", text: this.t("st_nothing") };
+    if (desk.state === "declined") return { lamp: "off", text: this.t("st_declined") };
+    if (desk.state === "unavailable") return { lamp: "off", text: this.t("st_unavailable") };
+    if (ui.ui === "working") return { lamp: "working", text: this.t("st_asking") };
+    if (desk.state === "asked") return { lamp: ui.ui === "done" ? "off" : "unlit", text: ui.ui === "done" ? this.t("st_nothing") : this.t("st_asked") };
+    return { lamp: "unlit", text: this.t("st_idle") };
+  }
+
+  renderAsked() {
+    const list = document.querySelector("#asked");
+    if (!list) return;
+    const items = STEPS.map((step) => {
+      const view = this.stepView(step);
+      const site = CONFIG.desks[step];
+      const ui = this.steps[step];
+      const rejected = step !== "read" && step !== "agency" ? this.case.desks[step].rejected.length : 0;
+      return h("li", { class: "asked-item", "data-step": step, "data-lamp": view.lamp },
+        h("span", { class: `seal seal-${site?.seal || "ring"}`, "aria-hidden": "true" }),
+        h("div", { class: "asked-body" },
+          h("p", { class: "asked-name", text: this.stepLabel(step) }),
+          site ? h("p", { class: "asked-host ledger" }, h("bdi", { text: site.host })) : null,
+          h("p", { class: "asked-state", text: view.text }),
+          rejected ? h("p", { class: "asked-warn", text: this.t("rejected", { n: rejected }) }) : null,
+          ui.sent ? h("p", { class: "asked-sent" }, h("span", { class: "asked-tag", text: this.t("sent_label") }), " ", h("bdi", { class: "ledger", text: ui.sent })) : null,
+          h("details", { class: "asked-says", "data-says": step, hidden: !ui.says, open: Boolean(ui.says) && (this.running || view.lamp !== "lit") },
+            h("summary", { text: this.t("agent_says") }), h("p", { class: "says-text", text: ui.says })),
+          ui.card ? this.consentCard(ui.card) : null,
+        ),
+      );
+    });
+    if (this.extraCard) items.push(h("li", { class: "asked-item", "data-lamp": "waiting" }, h("span", { class: "seal seal-ring", "aria-hidden": "true" }), h("div", { class: "asked-body" }, this.consentCard(this.extraCard))));
+    list.replaceChildren(...items);
+  }
+
+  renderSays(step) {
+    const node = document.querySelector(`[data-says="${step}"]`);
+    if (!node) return;
+    node.hidden = false;
+    node.querySelector(".says-text").textContent = this.steps[step].says;
+  }
+
+  consentCard({ info, answer }) {
+    return h("div", { class: "ask-card", role: "group", "aria-labelledby": "ask-title" },
+      h("h3", { id: "ask-title", tabindex: "-1", text: this.t("ask_title", { label: info.peerLabel }) }),
+      h("p", {}, glue(M[this.lang].ask_origin).split("{host}")[0], h("bdi", { class: "ledger", text: info.peerOrigin }), glue(M[this.lang].ask_origin).split("{host}")[1] || ""),
+      h("p", { text: this.t("ask_sends") }),
+      h("blockquote", { class: "ask-request ledger" }, h("bdi", { text: info.requestText })),
+      h("p", { class: "ask-keeps", text: this.t("ask_keeps") }),
+      h("div", { class: "ask-actions" },
+        h("button", { class: "btn btn-primary", type: "button", text: this.t("ask_allow"), onclick: () => answer("allow") }),
+        h("button", { class: "btn", type: "button", text: this.t("ask_decline"), onclick: () => answer("decline") }),
+        h("button", { class: "linklike", type: "button", text: this.t("ask_always"), onclick: () => answer("always") })),
+    );
+  }
+
+  // The sheet: every clause, with what was found beside the clause that states it.
+  renderSheet() {
+    const sheet = document.querySelector("#sheet");
+    if (!sheet) return;
+    if (!this.case.clauses.length) {
+      sheet.replaceChildren(h("div", { class: "empty" },
+        h("span", { class: "seal seal-ring", "aria-hidden": "true" }),
+        h("h2", { text: this.t("sheet_empty_title") }),
+        h("p", { text: this.t("sheet_empty_text") }),
+        h("button", { class: "btn btn-primary", type: "button", text: SAMPLES[0].label[this.lang], onclick: () => this.loadSample(SAMPLES[0].id) })));
+      return;
+    }
+    const sample = this.case.source.sampleId ? sampleById(this.case.source.sampleId) : null;
+    const hasEnglish = this.lang === "en" && this.case.clauses.some((c) => c.en);
+    const useEnglish = hasEnglish && !this.showOriginal;
+    const removed = this.case.clauses.reduce((n, c) => n + Redactor.redact(c.text, this.case.names).removed.reduce((a, r) => a + r.count, 0), 0);
+    const head = h("header", { class: "sheet-head" },
+      h("h2", { class: "sheet-title", text: sample ? sample.title[this.lang] : "" }),
+      sample ? h("p", { class: "sheet-fiction", text: this.t("fictional") }) : null,
+      h("p", { class: "sheet-redaction", text: this.t("redaction_note", { n: removed }) }),
+      hasEnglish ? h("label", { class: "toggle" },
+        h("input", { type: "checkbox", checked: this.showOriginal ? "" : null, onchange: (event) => { this.showOriginal = event.target.checked; this.renderSheet(); } }),
+        " ", this.t("show_original")) : null,
+    );
+    if (hasEnglish) head.querySelector("input").checked = this.showOriginal;
+    const groups = this.groups();
+    const rows = this.case.clauses.map((clause) => {
+      const mine = groups.filter((g) => g.clause === clause.id);
+      const agency = this.agencyNotes().filter((n) => n.clause === clause.id);
+      const state = mine.some((g) => RAISE.has(g.verdict)) || agency.length ? "raise" : mine.length ? "clear" : "plain";
+      const text = useEnglish && clause.en ? clause.en : clause.text;
+      return h("section", { class: "clause", id: `clause-${clause.id}`, "data-state": state },
+        h("div", { class: "clause-text ledger", lang: useEnglish && clause.en ? "en" : clause.lang },
+          h("span", { class: "clause-id", "aria-hidden": "true", text: clause.id }),
+          h("p", {}, ...this.marked(text, this.marksFor(clause.id)))),
+        h("div", { class: "clause-notes" }, ...mine.map((g) => this.noteFor(g)), ...agency.map((n) => this.agencyNote(n))),
+      );
+    });
+    sheet.replaceChildren(head, ...rows);
+  }
+
+  /** Findings grouped so that two rules on the same term of the same clause make one note. */
+  groups() {
+    const out = new Map();
+    for (const finding of this.case.findings()) {
+      if (!finding.clause) continue;
+      const rule = this.case.desks[finding.desk].rules.find((r) => r.id === finding.rule_id);
+      if (!rule) continue;
+      const key = `${finding.clause}:${rule.check.term}:${finding.verdict}`;
+      if (!out.has(key)) out.set(key, { clause: finding.clause, term: rule.check.term, verdict: finding.verdict, items: [] });
+      out.get(key).items.push({ finding, rule });
+    }
+    return [...out.values()].sort((a, b) => Number(RAISE.has(b.verdict)) - Number(RAISE.has(a.verdict)));
+  }
+
+  /** The numbers to highlight in a clause: the ones a finding to raise is about. */
+  marksFor(clauseId) {
+    const terms = this.case.terms;
+    if (!terms) return [];
+    const values = [];
+    const flagged = new Set(this.groups().filter((g) => g.clause === clauseId && RAISE.has(g.verdict)).map((g) => g.term));
+    for (const fee of terms.fees) if (fee.clause === clauseId && flagged.has(fee.kind)) values.push(fee.amount);
+    if (terms.weekly_hours?.clause === clauseId && flagged.has("weekly_hours")) values.push(terms.weekly_hours.value);
+    if (terms.overtime_premium_percent?.clause === clauseId && flagged.has("overtime_premium_percent")) {
+      values.push(terms.overtime_premium_percent.value + 100, terms.overtime_premium_percent.value);
+    }
+    return values;
+  }
+
+  /** Split text into nodes, wrapping the first occurrence of each number in <mark>. */
+  marked(text, values) {
+    let parts = [text];
+    for (const value of values) {
+      const digits = String(Math.round(value));
+      const groupsOf3 = [];
+      for (let end = digits.length; end > 0; end -= 3) groupsOf3.unshift(digits.slice(Math.max(0, end - 3), end));
+      const pattern = new RegExp(`(?<![\\d.,])${groupsOf3.join("[.,\\s]?")}(?![\\d])`);
+      let done = false;
+      parts = parts.flatMap((part) => {
+        if (done || typeof part !== "string") return [part];
+        const match = part.match(pattern);
+        if (!match) return [part];
+        done = true;
+        return [part.slice(0, match.index), h("mark", { text: match[0] }), part.slice(match.index + match[0].length)];
+      });
+    }
+    return parts.filter((part) => part !== "");
+  }
+
+  verdictText(group) {
+    const first = group.items[0];
+    if (group.verdict === "over" && first.finding.numbers?.limit === 0) return this.t("v_over_zero");
+    return this.t(`v_${group.verdict}`);
+  }
+
+  numbersLine(finding) {
+    const n = finding.numbers;
+    if (finding.verdict === "unclear") return this.t("n_missing", { what: this.missing(finding.missing) });
+    if (!n) return "";
+    if (n.charged !== undefined) {
+      const original = n.original.map((o) => this.money(o.amount, o.currency)).join(" + ");
+      if (n.limit === 0 && finding.verdict === "over") return `${this.t("n_contract")}: ${original} · ${this.t("n_none_allowed")}`;
+      const converted = n.fx_used ? ` ≈ ${this.money(n.charged, n.currency)}` : "";
+      const months = n.months_allowed !== undefined ? ` (${this.t("n_months", { n: n.months_allowed })})` : "";
+      const parts = [`${this.t("n_contract")}: ${original}${converted}`];
+      if (n.limit > 0 || finding.verdict === "within") parts.push(`${this.t("n_ceiling")}: ${this.money(n.limit, n.currency)}${months}`);
+      if (n.excess && n.limit > 0) parts.push(`${this.t("n_over_by")}: ${this.money(n.excess, n.currency)}`);
+      return parts.join(" · ");
+    }
+    const label = finding.verdict === "under" || (finding.verdict === "within" && /percent/.test(n.unit)) ? this.t("n_floor") : this.t("n_ceiling");
+    return `${this.t("n_contract")}: ${n.stated} · ${label}: ${n.limit} (${n.unit})`;
+  }
+
+  fxLine(finding) {
+    const n = finding.numbers;
+    if (!n?.fx_used || n.limit === 0) return null;
+    const cur = n.original.find((o) => o.currency !== n.currency)?.currency;
+    if (!cur || n.currency !== "JPY") return null;
+    const rate = new Intl.NumberFormat(this.lang === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: cur === "VND" ? 5 : 2 }).format(1 / FX.per[cur]);
+    return this.t("n_fx", { rate, cur, date: FX.date, source: FX.source });
+  }
+
+  missing(list = []) {
+    return list.map((key) => this.t(key.startsWith("exchange_rate") ? "miss_exchange_rate" : `miss_${key}`)).join(", ");
+  }
+
+  noteFor(group) {
+    const { finding, rule } = group.items[0];
+    const site = CONFIG.desks[finding.desk];
+    const fx = this.fxLine(finding);
+    return h("aside", { class: "note", "data-verdict": group.verdict },
+      h("p", { class: "note-verdict" },
+        h("span", { class: `seal seal-${site.seal}`, "aria-hidden": "true" }),
+        h("span", { text: this.verdictText(group) })),
+      this.numbersLine(finding) ? h("p", { class: "note-numbers ledger", text: this.numbersLine(finding) }) : null,
+      ...group.items.map((item, index) => this.ruleBlock(item.rule, site, index === 0 ? fx : null)),
+    );
+  }
+
+  ruleBlock(rule, site, fx = null) {
+    return h("div", { class: "note-rule" },
+      h("p", { class: "note-plain", text: rule.plain[this.lang] || rule.plain.en }),
+      h("details", {},
+        h("summary", { text: this.t("rule_words") }),
+        h("blockquote", { class: "ledger", lang: rule.quote_lang }, h("bdi", { text: rule.quote })),
+        rule.quote_en && this.lang === "en" ? h("p", { class: "note-translation", text: `${this.t("rule_translation")}: ${rule.quote_en}` }) : null,
+        h("p", { class: "note-source" },
+          h("a", { href: rule.source.url, rel: "noopener noreferrer", target: "_blank", text: `${rule.source.title}, ${rule.source.locator}` }),
+          " ", h("span", { text: this.t("from_desk", { desk: site.label }) })),
+        fx ? h("p", { class: "note-fx", text: fx }) : null),
+    );
+  }
+
+  /** Where the agency's spoken answer differs from the written contract, by clause. */
+  agencyNotes() {
+    const terms = this.case.terms;
+    const said = this.case.agency.said;
+    if (!terms || !said) return [];
+    const notes = [];
+    for (const item of this.case.agency.comparison) {
+      if (item.verdict !== "differs") continue;
+      let clause = null;
+      if (item.subject === "fees_total") clause = terms.fees.find((f) => f.kind === "service")?.clause || terms.fees.find((f) => f.kind !== "deposit")?.clause;
+      if (item.subject === "deposit") clause = terms.fees.find((f) => f.kind === "deposit")?.clause;
+      if (item.subject === "passport_held") clause = terms.practices.find((p) => p.kind === "passport_held")?.clause;
+      if (clause) notes.push({ clause, item });
+    }
+    return notes;
+  }
+
+  agencyValue(item, value) {
+    if (item.subject === "passport_held") return this.t(value ? "passport_other" : "passport_worker");
+    return this.money(value.amount, value.currency);
+  }
+
+  agencyNote({ item }) {
+    return h("aside", { class: "note", "data-verdict": "differs" },
+      h("p", { class: "note-verdict" },
+        h("span", { class: "seal seal-triangle", "aria-hidden": "true" }),
+        h("span", { text: `${this.t("v_differs")}: ${this.t(`subj_${item.subject}`)}` })),
+      h("p", { class: "note-numbers ledger", text: `${this.t("agency_said")}: ${this.agencyValue(item, item.said)} · ${this.t("agency_contract")}: ${this.agencyValue(item, item.contract)}` }),
+      h("details", {},
+        h("summary", { text: this.t("said_label") }),
+        h("blockquote", { class: "ledger" }, h("bdi", { text: this.case.agency.said.quote }))),
+      h("p", { class: "note-plain", text: this.t("agency_claim") }),
+    );
+  }
+
+  // The slip: what to ask before signing, written for the person who signs.
+  question(group) {
+    const { finding } = group.items[0];
+    const n = finding.numbers || {};
+    if (group.verdict === "unclear") return this.t("q_unclear", { what: this.missing(finding.missing) });
+    const params = {
+      charged: n.original ? n.original.map((o) => this.money(o.amount, o.currency)).join(" + ") : "",
+      limit: n.currency ? this.money(n.limit, n.currency) : n.limit,
+      excess: n.excess ? this.money(n.excess, n.currency) : "",
+      months: this.case.terms?.contract_months ?? "",
+      stated: n.stated,
+    };
+    return this.t(`q_${group.term}`, params);
+  }
+
+  slipModel() {
+    const groups = this.groups();
+    const raise = groups.filter((g) => RAISE.has(g.verdict));
+    const all = this.case.findings();
+    const rulesOf = (predicate) => DESK_KEYS.flatMap((key) => this.case.desks[key].rules.filter(predicate).map((rule) => ({ rule, site: CONFIG.desks[key] })));
+    const absent = all.filter((f) => f.verdict === "absent").map((f) => ({ rule: this.case.desks[f.desk].rules.find((r) => r.id === f.rule_id), site: CONFIG.desks[f.desk] })).filter((x) => x.rule);
+    const unasked = DESK_KEYS.filter((key) => this.case.desks[key].state !== "applied").map((key) => this.t("slip_partial_desk", { label: glue(this.stepLabel(key)) }));
+    return {
+      raise,
+      agency: this.case.agency.comparison.filter((c) => c.verdict === "differs"),
+      where: rulesOf((rule) => rule.topic === "where_to_ask"),
+      know: rulesOf((rule) => rule.check.kind === "info" && rule.topic !== "where_to_ask"),
+      absent,
+      unasked,
+      asked: DESK_KEYS.filter((key) => this.case.desks[key].state === "applied").map((key) => CONFIG.desks[key].host),
+    };
+  }
+
+  renderSlip() {
+    const slip = document.querySelector("#slip");
+    if (!slip) return;
+    const anyDesk = DESK_KEYS.some((key) => this.case.desks[key].state === "applied");
+    if (!anyDesk || this.running) { slip.hidden = true; slip.replaceChildren(); return; }
+    const model = this.slipModel();
+    const count = model.raise.length + model.agency.length;
+    const section = (title, nodes) => (nodes.length ? h("section", { class: "slip-part" }, h("h3", { text: title }), ...nodes) : null);
+    const ruleLine = ({ rule, site }) => h("li", {},
+      h("span", { text: rule.plain[this.lang] || rule.plain.en }), " ",
+      h("a", { class: "slip-source", href: rule.source.url, rel: "noopener noreferrer", target: "_blank", text: `${rule.source.title}, ${rule.source.locator}` }));
+    const reader = this.readerKind() === "scripted" ? this.t("slip_reader_scripted") : this.t("slip_reader_model", { model: this.engine?.callerModel?.() || "model" });
+    slip.hidden = false;
+    slip.replaceChildren(...[
+      h("h2", { id: "slip-title", tabindex: "-1", text: this.t("slip_title") }),
+      h("p", { class: "slip-open", text: count ? this.t("slip_open_raise", { n: count }) : this.t("slip_open_clear") }),
+      model.unasked.length ? h("p", { class: "slip-partial", text: this.t("slip_open_partial", { what: model.unasked.join("; ") }) }) : null,
+      section(this.t("slip_raise"), [h("ol", { class: "slip-questions" }, ...model.raise.map((group) => h("li", {},
+        h("p", { class: "slip-q", text: this.question(group) }),
+        h("p", { class: "slip-ref" },
+          h("a", { href: `#clause-${group.clause}`, text: this.t("clause_ref", { n: group.clause.replace(/^c/, "") }) }), " · ",
+          ...group.items.flatMap((item, index) => [index ? "; " : "", h("a", { href: item.rule.source.url, rel: "noopener noreferrer", target: "_blank", text: `${item.rule.source.title}, ${item.rule.source.locator}` })])))))].filter(() => model.raise.length)),
+      section(this.t("slip_agency"), model.agency.map((item) => h("p", { class: "slip-agency ledger", text: `${this.t(`subj_${item.subject}`)}: ${this.t("agency_said")} ${this.agencyValue(item, item.said)} · ${this.t("agency_contract")} ${this.agencyValue(item, item.contract)}` }))),
+      section(this.t("slip_where"), model.where.length ? [h("ul", {}, ...model.where.map(ruleLine))] : []),
+      section(this.t("slip_know"), model.know.length ? [h("ul", {}, ...model.know.map(ruleLine))] : []),
+      section(this.t("slip_clear"), model.absent.length ? [h("ul", {}, ...model.absent.map(ruleLine)), h("p", { class: "slip-note", text: this.t("slip_clear_note") })] : []),
+      h("p", { class: "slip-proof ledger", text: this.t("slip_proof", { time: this.time(this.finishedAt || new Date()), desks: model.asked.join(", "), reader }) }),
+      h("div", { class: "slip-actions" },
+        h("button", { class: "btn btn-primary", type: "button", text: this.t("slip_print"), onclick: () => window.print() }),
+        h("button", { class: "btn", type: "button", text: this.t("slip_save"), onclick: () => this.saveSlip() }),
+        h("button", { class: "btn btn-danger-quiet", type: "button", text: this.t("slip_erase"), onclick: () => this.eraseFromButton() })),
+    ].filter(Boolean));
+  }
+
+  saveSlip() {
+    const text = document.querySelector("#slip").innerText.replace(/\n{3,}/g, "\n\n");
+    const link = h("a", { href: URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" })), download: "soi-before-you-sign.txt" });
+    document.body.append(link);
+    link.click();
+    URL.revokeObjectURL(link.href);
+    link.remove();
+  }
+
+  /** The light passes down the sheet once, each time a party's answer is applied. */
+  sweep() {
+    const beam = document.querySelector("#beam");
+    if (!beam) return;
+    beam.classList.remove("beam-run");
+    void beam.offsetWidth; // restart the animation
+    beam.classList.add("beam-run");
+  }
+
+  // --- paste dialog -------------------------------------------------------------------
+
+  openPaste() {
+    const text = h("textarea", { id: "paste-text", rows: "10", required: true });
+    const worker = h("input", { id: "paste-worker", type: "text", autocomplete: "off" });
+    const agency = h("input", { id: "paste-agency", type: "text", autocomplete: "off" });
+    const error = h("p", { class: "field-error", role: "alert", hidden: true });
+    const dialog = h("dialog", { class: "confirm paste", "aria-labelledby": "paste-title" },
+      h("form", { method: "dialog", onsubmit: (event) => {
+        if (event.submitter?.value !== "ok") return;
+        const result = this.loadPasted(text.value, worker.value, agency.value);
+        if (!result.ok) { event.preventDefault(); error.hidden = false; error.textContent = result.reason; text.focus(); }
+      } },
+        h("h2", { id: "paste-title", text: this.t("paste_title") }),
+        h("label", { for: "paste-text", text: this.t("paste_text") }), text, error,
+        h("label", { for: "paste-worker", text: this.t("paste_worker") }), worker,
+        h("label", { for: "paste-agency", text: this.t("paste_agency") }), agency,
+        h("p", { class: "paste-note", text: this.t("paste_note") }),
+        h("div", { class: "confirm-actions" },
+          h("button", { class: "btn btn-primary", value: "ok", text: this.t("paste_submit") }),
+          h("button", { class: "btn", value: "cancel", formnovalidate: true, text: this.t("paste_cancel") }))),
+    );
+    dialog.addEventListener("close", () => dialog.remove());
+    document.body.append(dialog);
+    dialog.showModal();
+  }
+
+  // --- the lamp: hold to light --------------------------------------------------------
+
+  bindLamp() {
+    const lamp = document.querySelector("#lamp");
+    let timer = null;
+    let fired = false;
+    const blocked = () => this.running || !this.case.clauses.length;
+    const fire = () => { fired = true; stop(false); this.run(); };
+    const start = () => {
+      if (blocked() || timer) return;
+      fired = false;
+      lamp.dataset.holding = "true";
+      timer = setTimeout(fire, HOLD_MS);
+    };
+    const stop = (early = true) => {
+      if (timer) clearTimeout(timer);
+      timer = null;
+      delete lamp.dataset.holding;
+      if (early && !fired && !blocked()) {
+        this.setStatus(this.t("lamp_hint"));
+        lamp.classList.remove("lamp-nudge");
+        void lamp.offsetWidth;
+        lamp.classList.add("lamp-nudge");
+      }
+    };
+    lamp.addEventListener("pointerdown", (event) => { if (event.button === 0) start(); });
+    lamp.addEventListener("pointerup", () => stop(true));
+    lamp.addEventListener("pointerleave", () => { if (timer) stop(true); });
+    lamp.addEventListener("pointercancel", () => { if (timer) stop(false); });
+    lamp.addEventListener("contextmenu", (event) => event.preventDefault());
+    lamp.addEventListener("keydown", (event) => {
+      if (event.repeat) return;
+      if (event.key === "Enter") { event.preventDefault(); if (!blocked()) fire(); }
+      if (event.key === " ") { event.preventDefault(); start(); }
+    });
+    lamp.addEventListener("keyup", (event) => { if (event.key === " ") stop(true); });
+    // A click with no pointer (a screen reader's activation) confirms at once; a plain mouse click does not.
+    lamp.addEventListener("click", (event) => {
+      if (event.detail === 0 && !fired && !blocked()) fire();
+      if (blocked() && !this.running) this.setStatus(this.t("lamp_empty"));
+    });
+  }
+
+  bindChrome() {
+    for (const button of document.querySelectorAll("[data-lang]")) {
+      button.addEventListener("click", () => {
+        this.lang = button.dataset.lang;
+        try { sessionStorage.setItem("soi.lang", this.lang); } catch { /* storage blocked */ }
+        this.status = this.finishedAt ? this.t("status_done", { time: this.time(this.finishedAt) }) : "";
+        this.render();
+        this.setStatus(this.status || this.t("status_idle"));
+      });
+    }
+    document.querySelector("#model-button")?.addEventListener("click", () => this.openConsole());
+    this.bindLamp();
+  }
+}
+
+export class App {
+  static page = null;
+
+  static start() {
+    App.page = new Page();
+    App.page.bindChrome();
+    App.page.render();
+    return App.page;
+  }
+}
+
+// Draw at once in a browser. Node tests import this file without a document.
+if (typeof document !== "undefined") {
+  App.start();
+}

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bến Mới Manpower (fictional demo agency)</title>
+  <meta name="description" content="A fictional recruitment agency used as the counterparty in Soi's sample contract.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <script type="module" src="js/agency-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <p class="fiction">Fictional demo site. Bến Mới Manpower does not exist. It plays the agency in <a href="%%SOI_ORIGIN%%/">Soi</a>'s sample contract, and what it advertises here differs from that contract on purpose.</p>
+  <header>
+    <p class="brand">Bến Mới Manpower</p>
+    <h1 lang="vi">Sang Nhật làm việc, chi phí rõ ràng</h1>
+    <p class="lead">Work in Japan, with costs made clear.</p>
+  </header>
+  <main>
+    <article class="offer" aria-labelledby="offer-title">
+      <h2 id="offer-title">Loading the program…</h2>
+      <dl id="offer-facts"></dl>
+      <p class="hurry">Places are filling up. Sign this week.</p>
+    </article>
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask our assistant</h2>
+      <p class="assistant-note">Your messages and what the assistant reads go to the LLM provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The page above is complete without it.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+  <footer><p>A fictional site for a demonstration. No trackers, no cookies, no accounts.</p></footer>
+</body>
+</html>

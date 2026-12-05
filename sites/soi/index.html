@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soi · hold a work-abroad contract up to the light</title>
+  <meta name="description" content="Soi reads a work-abroad contract in your browser, asks independent rules desks what Vietnam and Japan publish, and marks every term that differs. The agency never learns you checked.">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/bricolage-grotesque-200_800-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/be-vietnam-pro-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <p class="proof ledger">
+    <span id="proof-wide" class="proof-wide">Rules are quoted word for word from independent desks, and the comparison is code you can read.</span>
+    <span id="proof-narrow" class="proof-narrow">Rules quoted word for word.</span>
+    <a id="proof-link" href="#limits">What this cannot tell you</a>
+  </p>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="Soi">
+      <span class="brand-mark" aria-hidden="true">S<span class="brand-o"></span>i</span>
+      <span id="brand-sub" class="brand-sub">a light table for contracts</span>
+    </a>
+    <div class="top-tools">
+      <div class="lang" role="group" aria-label="Language / Ngôn ngữ">
+        <button type="button" data-lang="vi" aria-pressed="false" lang="vi">Tiếng Việt</button>
+        <button type="button" data-lang="en" aria-pressed="true" lang="en">English</button>
+      </div>
+      <button type="button" id="model-button" class="linklike">AI model</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="question">
+      <h1 id="question">Is this contract safe to sign?</h1>
+      <p id="lead" class="lead"></p>
+      <div id="choose" class="choose" role="group" aria-label="Choose a contract"></div>
+      <div class="lamp-row">
+        <button type="button" id="lamp" class="lamp" data-phase="idle" aria-describedby="lamp-status">
+          <span class="lamp-fill" aria-hidden="true"></span>
+          <span class="lamp-ring" aria-hidden="true"></span>
+          <span class="lamp-label">Hold to light</span>
+        </button>
+        <p id="lamp-status" class="lamp-status" role="status" aria-live="polite"></p>
+      </div>
+      <p id="reader-line" class="reader-line"></p>
+    </section>
+
+    <section id="table" class="table" aria-label="The contract on the light table">
+      <div class="asked-wrap">
+        <h2 id="asked-heading" class="asked-heading">Who was asked</h2>
+        <ol id="asked" class="asked"></ol>
+      </div>
+      <div class="sheet-wrap">
+        <div id="beam" class="beam" aria-hidden="true"></div>
+        <article id="sheet" class="sheet"></article>
+      </div>
+    </section>
+
+    <section id="slip" class="slip" aria-labelledby="slip-title" hidden></section>
+
+    <section id="limits" class="limits" aria-labelledby="limits-title">
+      <div>
+        <h2 id="limits-title">What this cannot tell you</h2>
+        <ul id="limits-list"></ul>
+      </div>
+      <div>
+        <h2 id="privacy-title">What leaves this tab</h2>
+        <ul id="privacy-list"></ul>
+      </div>
+    </section>
+
+    <details id="console" class="console">
+      <summary><span id="console-title" tabindex="-1">AI model and developer console</span></summary>
+      <p id="console-note" class="console-note"></p>
+      <p id="assistant-status" class="console-status ledger" role="status">Starting the agents…</p>
+      <div id="agent-app">
+        <div data-ns-slot="settings"></div>
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <footer class="foot">
+    <p id="footer-text">No trackers. No cookies. No account. No server of its own. Open source, Apache-2.0.</p>
+  </footer>
+</body>
+</html>

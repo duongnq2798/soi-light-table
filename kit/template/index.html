@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="{{lang}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{brand}}</title>
+  <meta name="description" content="{{tagline}}">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="agent-manifest" href="agent-manifest.json">
+  <script type="module" src="js/desk-page.js"></script>
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <p class="proof">Every rule here is quoted from a public source and links to it. Rules as of <span id="as-of">{{as_of}}</span>.</p>
+  <header class="desk-head">
+    <span class="seal seal-{{seal}}" aria-hidden="true"></span>
+    <div>
+      <h1>{{brand}}</h1>
+      <p class="tagline">{{tagline}}</p>
+    </div>
+  </header>
+  <p class="disclaimer">{{disclaimer}}</p>
+
+  <main>
+    <div id="rules" aria-live="polite">
+      <p class="rules-loading">Loading the published rules…</p>
+    </div>
+
+    <section class="for-agents" aria-labelledby="for-agents-heading">
+      <h2 id="for-agents-heading">For other agentic websites</h2>
+      <p>This desk is an open agentic website. Any site's assistant can load its network, after its visitor agrees, and read the same rules through one shared action, <code>find_rules</code>. The desk never learns what was asked: the network runs in the caller's browser.</p>
+      <dl class="agent-facts">
+        <dt>Network URL</dt><dd><code id="network-url"></code></dd>
+        <dt>Manifest</dt><dd><a href="agent-manifest.json">agent-manifest.json</a></dd>
+        <dt>Rules as data</dt><dd><a href="rules.json">rules.json</a> ({{rule_count}} rules)</dd>
+      </dl>
+    </section>
+
+    <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">Ask the rules clerk</h2>
+      <p>The clerk quotes the rules above. It does not judge a contract.</p>
+      <p class="assistant-note">Your messages and the rules it reads go to the LLM provider you choose in the settings below.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. The rules above are complete without it.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>Maintained by {{maintainer}}. No trackers, no cookies, no accounts. Built with Desk Kit.</p>
+  </footer>
+  <script type="module">
+    document.querySelector("#network-url").textContent = new URL("{{network}}", location.href).href;
+  </script>
+</body>
+</html>

@@ -1,0 +1,211 @@
+{
+  "network": "sending_rules_vn",
+  "brand": "Sending-Side Rules Desk: Vietnam (unofficial)",
+  "tagline": "What Vietnam's published rules say a licensed sending enterprise may charge a worker going abroad, quoted word for word.",
+  "disclaimer": "Unofficial and community-maintained. This desk is not a government body and is not affiliated with one. It quotes published Vietnamese law and links to where each quote was read. It is not legal advice and it does not judge any contract.",
+  "scope": "fees, deposits and security that a Vietnamese sending enterprise may ask of a worker going to Japan",
+  "as_of": "2026-12-05",
+  "accent": "#9b2c1f",
+  "seal": "circle",
+  "maintainer": "the Soi project (open source)",
+  "rules": [
+    {
+      "id": "vn-l69-a23-4a-service-charge",
+      "topic": "service_fee",
+      "programs": [
+        "any"
+      ],
+      "quote": "Không quá 01 tháng tiền lương của người lao động theo hợp đồng cho mỗi 12 tháng làm việc; … Trường hợp thỏa thuận trong hợp đồng … từ 36 tháng trở lên thì tiền dịch vụ không được quá 03 tháng tiền lương của người lao động theo hợp đồng;",
+      "quote_lang": "vi",
+      "quote_en": "Not more than 1 month of the worker's contract wage for each 12 months of work; … where the contract is for 36 months or more, the service charge must not exceed 3 months of the worker's contract wage.",
+      "plain": {
+        "en": "The service charge collected from the worker is capped at 1 month of contract wage per 12 months of work, and at 3 months of wage in total for contracts of 36 months or more.",
+        "vi": "Tiền dịch vụ thu của người lao động không quá 1 tháng lương cho mỗi 12 tháng làm việc, và không quá 3 tháng lương với hợp đồng từ 36 tháng trở lên."
+      },
+      "note": "Article 23(4)(c) lets the Minister set a lower ceiling for a market. Circular 09/2026/TT-BNV (Annex XI) does so for some Japan programs; technical intern training (i) and (ii) are not listed there, so this general ceiling is the one quoted.",
+      "source": {
+        "title": "Law 69/2020/QH14 on Vietnamese workers working abroad under contract",
+        "locator": "Art. 23(4)(a)",
+        "url": "https://luatvietnam.vn/lao-dong/luat-nguoi-lao-dong-viet-nam-di-lam-viec-o-nuoc-ngoai-theo-hop-dong-2020-195185-d1.html",
+        "status": "full-text-on-database"
+      },
+      "check": {
+        "kind": "max_months_wage",
+        "term": "service",
+        "per_12_months": 1,
+        "cap_months": 3
+      }
+    },
+    {
+      "id": "vn-l69-a7-8-no-brokerage-from-worker",
+      "topic": "brokerage_fee",
+      "programs": [
+        "any"
+      ],
+      "quote": "Thu tiền môi giới của người lao động.",
+      "quote_lang": "vi",
+      "quote_en": "Collecting brokerage fees from workers. (Listed among the prohibited acts.)",
+      "plain": {
+        "en": "Collecting a brokerage fee from the worker is listed as a prohibited act.",
+        "vi": "Thu tiền môi giới của người lao động là hành vi bị nghiêm cấm."
+      },
+      "source": {
+        "title": "Law 69/2020/QH14 on Vietnamese workers working abroad under contract",
+        "locator": "Art. 7(8), prohibited acts",
+        "url": "https://luatvietnam.vn/lao-dong/luat-nguoi-lao-dong-viet-nam-di-lam-viec-o-nuoc-ngoai-theo-hop-dong-2020-195185-d1.html",
+        "status": "full-text-on-database"
+      },
+      "check": {
+        "kind": "max_amount",
+        "term": "brokerage",
+        "amount": 0,
+        "currency": "VND"
+      }
+    },
+    {
+      "id": "vn-d112-annex2-japan-no-deposit",
+      "topic": "deposit",
+      "programs": [
+        "any"
+      ],
+      "quote": "Nhật Bản, các nước thuộc khu vực châu Mỹ, Đông Nam Á, Trung Đông | Mọi ngành, nghề | Không ký quỹ",
+      "quote_lang": "vi",
+      "quote_en": "Japan, countries of the Americas, South-East Asia, the Middle East | All occupations | No deposit",
+      "plain": {
+        "en": "The Government's table of deposit ceilings sets no deposit for workers going to Japan, in any occupation.",
+        "vi": "Bảng mức trần tiền ký quỹ của Chính phủ ghi: đi Nhật Bản, mọi ngành nghề, không ký quỹ."
+      },
+      "note": "Read in Decree 112/2021/ND-CP, Annex II, row 3. Amending Decree 372/2025 was keyword-checked only for changes to this row.",
+      "source": {
+        "title": "Decree 112/2021/ND-CP",
+        "locator": "Art. 29 and Annex II, row 3",
+        "url": "https://luatvietnam.vn/lao-dong/nghi-dinh-112-2021-nd-cp-213952-d1.html",
+        "status": "full-text-on-database"
+      },
+      "check": {
+        "kind": "max_amount",
+        "term": "deposit",
+        "amount": 0,
+        "currency": "VND"
+      }
+    },
+    {
+      "id": "vn-l69-a7-10-no-other-security",
+      "topic": "deposit",
+      "programs": [
+        "any"
+      ],
+      "quote": "Áp dụng biện pháp bảo đảm thực hiện nghĩa vụ khác ngoài ký quỹ và bảo lãnh quy định tại Luật này.",
+      "quote_lang": "vi",
+      "quote_en": "Applying any measure to secure the performance of obligations other than the deposit and the guarantee provided in this Law. (Listed among the prohibited acts.)",
+      "plain": {
+        "en": "Asking for any security other than the deposit and guarantee the law provides, such as holding property papers, is listed as a prohibited act.",
+        "vi": "Áp dụng biện pháp bảo đảm khác ngoài ký quỹ và bảo lãnh theo Luật (ví dụ giữ giấy tờ nhà đất) là hành vi bị nghiêm cấm."
+      },
+      "source": {
+        "title": "Law 69/2020/QH14 on Vietnamese workers working abroad under contract",
+        "locator": "Art. 7(10), prohibited acts",
+        "url": "https://luatvietnam.vn/lao-dong/luat-nguoi-lao-dong-viet-nam-di-lam-viec-o-nuoc-ngoai-theo-hop-dong-2020-195185-d1.html",
+        "status": "full-text-on-database"
+      },
+      "check": {
+        "kind": "prohibited",
+        "term": "other_security"
+      }
+    },
+    {
+      "id": "vn-l69-a23-2c-collect-after-signing",
+      "topic": "service_fee",
+      "programs": [
+        "any"
+      ],
+      "quote": "Chỉ được thu sau khi hợp đồng cung ứng lao động đã được Bộ Lao động - Thương binh và Xã hội chấp thuận và hợp đồng đưa người lao động Việt Nam đi làm việc ở nước ngoài đã được ký kết;",
+      "quote_lang": "vi",
+      "quote_en": "May be collected only after the labour supply contract has been approved by the Ministry and the contract for sending the worker abroad has been signed.",
+      "plain": {
+        "en": "The service charge may be collected only after the supply contract is approved and the worker's own contract is signed, not before.",
+        "vi": "Chỉ được thu tiền dịch vụ sau khi hợp đồng cung ứng được chấp thuận và hợp đồng với người lao động đã được ký."
+      },
+      "note": "Law 22/2026/QH16, in force 1 March 2027, replaces the ministry's name in this article with the Ministry of Home Affairs.",
+      "source": {
+        "title": "Law 69/2020/QH14 on Vietnamese workers working abroad under contract",
+        "locator": "Art. 23(2)(c)",
+        "url": "https://luatvietnam.vn/lao-dong/luat-nguoi-lao-dong-viet-nam-di-lam-viec-o-nuoc-ngoai-theo-hop-dong-2020-195185-d1.html",
+        "status": "full-text-on-database"
+      },
+      "check": {
+        "kind": "info"
+      }
+    },
+    {
+      "id": "vn-l69-a21-2-contract-states-costs",
+      "topic": "contract_content",
+      "programs": [
+        "any"
+      ],
+      "quote": "ghi rõ thỏa thuận về tiền dịch vụ và chi phí khác của người lao động (nếu có)",
+      "quote_lang": "vi",
+      "quote_en": "state clearly the agreement on the service charge and the worker's other costs (if any)",
+      "plain": {
+        "en": "The contract must state the service charge and any other cost the worker pays.",
+        "vi": "Hợp đồng phải ghi rõ tiền dịch vụ và chi phí khác của người lao động (nếu có)."
+      },
+      "source": {
+        "title": "Law 69/2020/QH14 on Vietnamese workers working abroad under contract",
+        "locator": "Art. 21(2)",
+        "url": "https://luatvietnam.vn/lao-dong/luat-nguoi-lao-dong-viet-nam-di-lam-viec-o-nuoc-ngoai-theo-hop-dong-2020-195185-d1.html",
+        "status": "full-text-on-database"
+      },
+      "check": {
+        "kind": "info"
+      }
+    },
+    {
+      "id": "vn-c09-2026-annex11-ssw-after-titp-zero",
+      "topic": "service_fee",
+      "programs": [
+        "ssw"
+      ],
+      "quote": "Lao động kỹ năng đặc định (trường hợp hoàn thành chương trình thực tập kỹ năng số 2 hoặc thực tập kỹ năng số 3): 0 đồng",
+      "quote_lang": "vi",
+      "quote_en": "Specified skilled workers (where they have completed technical intern training (ii) or (iii)): 0 dong",
+      "plain": {
+        "en": "For specified skilled workers who completed technical intern training (ii) or (iii), the ceiling on the service charge is 0 dong.",
+        "vi": "Lao động kỹ năng đặc định đã hoàn thành thực tập kỹ năng số 2 hoặc số 3: mức trần tiền dịch vụ là 0 đồng."
+      },
+      "note": "In force from 30 June 2026. The transition clause for contracts signed earlier was not read.",
+      "source": {
+        "title": "Circular 09/2026/TT-BNV, replacing the annexes of Circular 21/2021/TT-BLDTBXH",
+        "locator": "Annex XI, Japan, item b",
+        "url": "https://luatvietnam.vn/lao-dong/thong-tu-09-2026-tt-bnv-sua-doi-thong-tu-21-2021-tt-bldtbxh-ve-lao-dong-viet-nam-o-nuoc-ngoai-435035-d1.html",
+        "status": "full-text-on-database"
+      },
+      "check": {
+        "kind": "info"
+      }
+    },
+    {
+      "id": "vn-dolab-contact",
+      "topic": "where_to_ask",
+      "programs": [
+        "any"
+      ],
+      "quote": "CỤC QUẢN LÝ LAO ĐỘNG NGOÀI NƯỚC | Trụ sở : 41B Lý Thái Tổ - Phường Hoàn Kiếm - Hà Nội Tel : ( 84-4) 38249517 - Fax : (84-4) 38240122 Email : dolab@dolab.gov.vn",
+      "quote_lang": "vi",
+      "plain": {
+        "en": "The Department of Overseas Labour Management publishes this office address, telephone and e-mail on its website.",
+        "vi": "Cục Quản lý lao động ngoài nước công bố địa chỉ, điện thoại và email này trên trang web của Cục."
+      },
+      "note": "Copied from the site footer as printed. The page does not label any number as a hotline.",
+      "source": {
+        "title": "Department of Overseas Labour Management website",
+        "locator": "page footer",
+        "url": "https://dolab.moha.gov.vn/",
+        "status": "verified-primary"
+      },
+      "check": {
+        "kind": "info"
+      }
+    }
+  ]
+}

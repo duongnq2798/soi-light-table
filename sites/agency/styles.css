@@ -1,0 +1,22 @@
+/* A deliberately ordinary agency page: the sales-brochure look of the counterparty. */
+:root { --ink: #1c1c1c; --muted: #555; --paper: #fff; --band: #f3efe6; --accent: #b3541e; --ui: "Be Vietnam Pro", system-ui, sans-serif; --ledger: "Xanh Mono", ui-monospace, monospace; }
+* { box-sizing: border-box; }
+html { font-family: var(--ui); color: var(--ink); background: var(--band); line-height: 1.6; }
+body { margin: 0 auto; max-width: 44rem; padding: 0 1rem 4rem; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fiction { font-family: var(--ledger); font-size: 0.8125rem; background: var(--ink); color: #fff; margin: 0 -1rem; padding: 0.5rem 1rem; }
+.brand { font-weight: 600; letter-spacing: 0.01em; margin: 2rem 0 0; color: var(--accent); }
+h1 { font-size: clamp(1.75rem, 1.2rem + 2.6vw, 2.75rem); line-height: 1.2; margin: 0.25rem 0 0; text-wrap: balance; font-weight: 600; }
+.lead { color: var(--muted); margin: 0.25rem 0 2rem; }
+.offer { background: var(--paper); border-radius: 0.75rem; padding: 1.25rem 1.5rem; border: 1px solid #d9d2c3; }
+.offer h2 { font-size: 1.25rem; margin: 0 0 1rem; font-weight: 600; text-wrap: balance; }
+.offer dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.5rem 1.5rem; margin: 0; }
+.offer dt { color: var(--muted); }
+.offer dd { margin: 0; font-weight: 600; }
+.hurry { margin: 1.25rem 0 0; color: var(--accent); font-weight: 600; }
+.assistant { margin-top: 3rem; }
+.assistant h2 { font-size: 1.25rem; font-weight: 600; margin: 0 0 0.5rem; }
+.assistant-note, footer { color: var(--muted); font-size: 0.875rem; }
+footer { margin-top: 3rem; }
+@media (max-width: 30rem) { .offer dl { grid-template-columns: 1fr; gap: 0.125rem; } .offer dd { margin-bottom: 0.5rem; } }

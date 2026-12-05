@@ -1,0 +1,292 @@
+{
+  "network": "receiving_rules_jp",
+  "brand": "Receiving-Side Rules Desk: Japan (unofficial)",
+  "tagline": "What Japan's published labour rules say about penalties, passports, savings, hours and overtime for workers from abroad, quoted word for word.",
+  "disclaimer": "Unofficial and community-maintained. This desk is not a government body and is not affiliated with one. It quotes the official English translations of Japanese law and links to them. It is not legal advice and it does not judge any contract.",
+  "scope": "penalties, passports, savings, working hours and overtime pay in Japan for technical intern trainees and other workers",
+  "as_of": "2026-12-05",
+  "accent": "#1f3f7a",
+  "seal": "square",
+  "maintainer": "the Soi project (open source)",
+  "rules": [
+    {
+      "id": "jp-lsa-a16-no-penalty-clause",
+      "topic": "penalty",
+      "programs": [
+        "any"
+      ],
+      "quote": "An employer must not form a contract that prescribes a monetary penalty for breach of a labor contract or establishes the amount of compensation for loss or damage in advance.",
+      "quote_lang": "en",
+      "plain": {
+        "en": "An employer must not put a fixed money penalty for breaking the labour contract into the contract.",
+        "vi": "Người sử dụng lao động không được ghi sẵn khoản tiền phạt vi phạm hợp đồng lao động vào hợp đồng."
+      },
+      "source": {
+        "title": "Labor Standards Act (Act No. 49 of 1947)",
+        "locator": "Art. 16",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3567/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "prohibited",
+        "term": "penalty_for_quitting"
+      }
+    },
+    {
+      "id": "jp-tita-a47-1-no-penalty-contract",
+      "topic": "penalty",
+      "programs": [
+        "titp"
+      ],
+      "quote": "The training supervisors, etc. must not enter into a contract that stipulates penalties for or predetermines compensations for damage on the non-performance of a contract regarding technical intern training, with the technical intern trainees, etc. … their spouses, their lineal relatives, …",
+      "quote_lang": "en",
+      "plain": {
+        "en": "Supervising organisations must not make a trainee, or the trainee's family, sign a contract that sets penalties or fixed damages for not completing the training.",
+        "vi": "Tổ chức quản lý không được ký với thực tập sinh hoặc người thân hợp đồng quy định tiền phạt hay bồi thường định sẵn nếu không hoàn thành thực tập."
+      },
+      "note": "This article binds supervising organisations. The employer is covered by Labor Standards Act Art. 16.",
+      "source": {
+        "title": "Act on Proper Technical Intern Training and Protection of Technical Intern Trainees (Act No. 89 of 2016)",
+        "locator": "Art. 47(1)",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3612/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "prohibited",
+        "term": "penalty_for_quitting"
+      }
+    },
+    {
+      "id": "jp-tita-a48-1-no-passport-retention",
+      "topic": "passport",
+      "programs": [
+        "titp"
+      ],
+      "quote": "A person conducting technical intern training, training supervisor, or officer or employee thereof … must not retain the passport … or residence card … of a technical intern trainee.",
+      "quote_lang": "en",
+      "plain": {
+        "en": "The employer, the supervising organisation and their staff must not keep a trainee's passport or residence card.",
+        "vi": "Nơi thực tập, tổ chức quản lý và nhân viên của họ không được giữ hộ chiếu hoặc thẻ cư trú của thực tập sinh."
+      },
+      "source": {
+        "title": "Act on Proper Technical Intern Training and Protection of Technical Intern Trainees (Act No. 89 of 2016)",
+        "locator": "Art. 48(1)",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3612/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "prohibited",
+        "term": "passport_held"
+      }
+    },
+    {
+      "id": "jp-tita-a48-2-no-movement-restriction",
+      "topic": "private_life",
+      "programs": [
+        "titp"
+      ],
+      "quote": "Persons associated with technical intern training must not improperly restrict the freedom of the technical intern trainees to go out, or otherwise impose unfair restrictions on their freedom in their personal lives.",
+      "quote_lang": "en",
+      "plain": {
+        "en": "Nobody involved in the training may improperly restrict a trainee's freedom to go out or their private life.",
+        "vi": "Không ai liên quan đến việc thực tập được hạn chế trái lẽ việc thực tập sinh ra ngoài hay đời sống riêng."
+      },
+      "source": {
+        "title": "Act on Proper Technical Intern Training and Protection of Technical Intern Trainees (Act No. 89 of 2016)",
+        "locator": "Art. 48(2)",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3612/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "prohibited",
+        "term": "movement_restricted"
+      }
+    },
+    {
+      "id": "jp-lsa-a18-1-no-forced-savings",
+      "topic": "savings",
+      "programs": [
+        "any"
+      ],
+      "quote": "An employer must not cause a worker to form a savings contract concomitant with the labor contract, and must not form a contract to manage a worker's savings concomitant with the labor contract.",
+      "quote_lang": "en",
+      "plain": {
+        "en": "An employer must not make savings a condition of the job, or contract to manage the worker's savings as part of it.",
+        "vi": "Người sử dụng lao động không được buộc người lao động gửi tiết kiệm kèm theo hợp đồng lao động, cũng không được ký hợp đồng quản lý tiền tiết kiệm của họ."
+      },
+      "source": {
+        "title": "Labor Standards Act (Act No. 49 of 1947)",
+        "locator": "Art. 18(1)",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3567/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "prohibited",
+        "term": "forced_savings"
+      }
+    },
+    {
+      "id": "jp-lsa-a17-no-offset-advance",
+      "topic": "wage_deduction",
+      "programs": [
+        "any"
+      ],
+      "quote": "An employer must not offset a worker's wages against money advanced to the worker or against a claim for the return of an advance that is conditioned on the worker's working.",
+      "quote_lang": "en",
+      "plain": {
+        "en": "An employer must not take repayment of an advance or debt out of the worker's wages when the advance was conditional on working.",
+        "vi": "Người sử dụng lao động không được trừ lương để thu hồi khoản ứng trước gắn với điều kiện phải làm việc."
+      },
+      "source": {
+        "title": "Labor Standards Act (Act No. 49 of 1947)",
+        "locator": "Art. 17",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3567/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "prohibited",
+        "term": "wage_offset"
+      }
+    },
+    {
+      "id": "jp-lsa-a32-hours",
+      "topic": "working_hours",
+      "programs": [
+        "any"
+      ],
+      "quote": "(1) An employer must not have workers work more than 40 hours per week, excluding break periods. (2) An employer must not have workers work more than 8 hours per day for each day of the week, excluding break periods.",
+      "quote_lang": "en",
+      "plain": {
+        "en": "Regular working time is at most 40 hours a week and 8 hours a day, breaks excluded.",
+        "vi": "Thời giờ làm việc thông thường không quá 40 giờ một tuần và 8 giờ một ngày, không tính giờ nghỉ."
+      },
+      "source": {
+        "title": "Labor Standards Act (Act No. 49 of 1947)",
+        "locator": "Art. 32",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3567/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "max_value",
+        "term": "weekly_hours",
+        "value": 40,
+        "unit": "hours per week"
+      }
+    },
+    {
+      "id": "jp-lsa-a37-1-overtime-premium",
+      "topic": "overtime",
+      "programs": [
+        "any"
+      ],
+      "quote": "… it must pay premium wages for work during those hours or on those days at a rate of at least the rate prescribed by Cabinet Order within the range of not less than 25 percent and not more than 50 percent over the normal wage per working hour or working day; provided, however, that if the number of hours … exceeds 60 hours in one month, … at a rate not less than 50 percent …",
+      "quote_lang": "en",
+      "plain": {
+        "en": "Overtime must be paid at a premium of at least 25 percent over the normal wage (at least 50 percent beyond 60 overtime hours in a month).",
+        "vi": "Làm thêm giờ phải được trả thêm ít nhất 25% so với lương thường (ít nhất 50% với phần vượt 60 giờ làm thêm trong tháng)."
+      },
+      "source": {
+        "title": "Labor Standards Act (Act No. 49 of 1947)",
+        "locator": "Art. 37(1)",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3567/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "min_value",
+        "term": "overtime_premium_percent",
+        "value": 25,
+        "unit": "percent over the normal wage"
+      }
+    },
+    {
+      "id": "jp-lsa-a24-1-wages-in-full",
+      "topic": "wage_deduction",
+      "programs": [
+        "any"
+      ],
+      "quote": "An employer must pay the full amount of wages in currency directly to the worker; provided, however, that …",
+      "quote_lang": "en",
+      "plain": {
+        "en": "Wages must be paid in full, in money, directly to the worker. The article then lists limited exceptions.",
+        "vi": "Tiền lương phải được trả đầy đủ, bằng tiền, trực tiếp cho người lao động; điều luật có nêu một số ngoại lệ hạn chế."
+      },
+      "source": {
+        "title": "Labor Standards Act (Act No. 49 of 1947)",
+        "locator": "Art. 24(1)",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3567/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "info"
+      }
+    },
+    {
+      "id": "jp-tita-a49-1-right-to-report",
+      "topic": "where_to_ask",
+      "programs": [
+        "titp"
+      ],
+      "quote": "may report that fact to the Commissioner of the Immigration Services Agency and the Minister of Health, Labour and Welfare.",
+      "quote_lang": "en",
+      "plain": {
+        "en": "A trainee may report a breach of these rules to the Immigration Services Agency and the Ministry of Health, Labour and Welfare.",
+        "vi": "Thực tập sinh có thể báo vi phạm cho Cục Quản lý xuất nhập cảnh và lưu trú và Bộ Y tế, Lao động và Phúc lợi Nhật Bản."
+      },
+      "source": {
+        "title": "Act on Proper Technical Intern Training and Protection of Technical Intern Trainees (Act No. 89 of 2016)",
+        "locator": "Art. 49(1)",
+        "url": "https://www.japaneselawtranslation.go.jp/en/laws/view/3612/en",
+        "status": "verified-official-translation"
+      },
+      "check": {
+        "kind": "info"
+      }
+    },
+    {
+      "id": "jp-otit-native-language-consultation",
+      "topic": "where_to_ask",
+      "programs": [
+        "titp"
+      ],
+      "quote": "Chúng tôi tư vấn bằng ngôn ngữ bản địa cho các thực tập sinh kỹ thuật về: Cuộc sống sinh hoạt tại Nhật / Việc thực tập kỹ năng … Số điện thoại : 0120-250-168 … (Miễn phí)",
+      "quote_lang": "vi",
+      "quote_en": "We give consultation in native languages to technical intern trainees on: daily life in Japan / technical intern training … Telephone: 0120-250-168 … (free of charge)",
+      "plain": {
+        "en": "The Organization for Technical Intern Training runs a free consultation line in Vietnamese: 0120-250-168 (a number dialled inside Japan), with a web form on the same page.",
+        "vi": "Tổ chức Thực tập kỹ năng (OTIT) có đường dây tư vấn miễn phí bằng tiếng Việt: 0120-250-168 (gọi trong nước Nhật), kèm biểu mẫu trên cùng trang."
+      },
+      "source": {
+        "title": "OTIT native-language consultation page (Vietnamese)",
+        "locator": "consultation page",
+        "url": "https://www.support.otit.go.jp/soudan/vi/",
+        "status": "verified-primary"
+      },
+      "check": {
+        "kind": "info"
+      }
+    },
+    {
+      "id": "jp-ikusei-shuro-from-2027",
+      "topic": "program_change",
+      "programs": [
+        "titp"
+      ],
+      "quote": "育成就労制度の運用開始と特定技能制度の適正化等の施行日は令和９年４月１日です。",
+      "quote_lang": "ja",
+      "quote_en": "The Employment for Skill Development system starts operating, and the revisions to the Specified Skilled Worker system take effect, on 1 April 2027.",
+      "plain": {
+        "en": "Technical intern training is being replaced by the Employment for Skill Development system from 1 April 2027; the agency's Q&A sets out who may continue under the old program.",
+        "vi": "Chế độ thực tập kỹ năng sẽ được thay bằng chế độ \"việc làm phát triển kỹ năng\" (育成就労) từ ngày 1/4/2027; phần Hỏi đáp của cơ quan nêu ai được tiếp tục theo chương trình cũ."
+      },
+      "source": {
+        "title": "Immigration Services Agency of Japan, Q&A on the Employment for Skill Development system",
+        "locator": "Q3",
+        "url": "https://www.moj.go.jp/isa/applications/faq/ikusei_qa_00002.html",
+        "status": "verified-primary"
+      },
+      "check": {
+        "kind": "info"
+      }
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "brand": "Bến Mới Manpower (fictional)",
+  "networks": [
+    {
+      "name": "ben_moi_manpower",
+      "front_man": "sales_assistant",
+      "hocon": "./ben_moi_manpower.network.json",
+      "description": "Ask the fictional agency Bến Mới Manpower what its Japan technical intern program costs. A demo counterparty for Soi.",
+      "tags": [
+        "agentified-website",
+        "demo-counterparty",
+        "fictional"
+      ],
+      "sample_queries": [
+        "What does a worker pay in total for the 36-month Japan technical intern program?",
+        "Do you ask for a deposit?",
+        "Who keeps my passport in Japan?",
+        "Sign me up today. (this site declines: signing happens at the office)"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "This site calls no other site. Other sites may call it."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "ben_moi_manpower",
+    "front_man": "sales_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#3d3d3d"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "ben_moi_manpower",
+        "front_man": "sales_assistant",
+        "aliases": [
+          "ben_moi_manpower",
+          "sales_assistant"
+        ],
+        "url": "ben_moi_manpower"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_program_terms"
+    ]
+  }
+}
