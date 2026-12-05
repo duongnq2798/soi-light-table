@@ -49,7 +49,7 @@ class SiteActions {
           program: { type: "string", enum: PROGRAMS, description: "titp: technical intern training. ssw: specified skilled worker. other: anything else or not stated." },
           contract_months: {
             type: "object", additionalProperties: false, required: ["value", "clause"],
-            properties: { value: { type: "integer", minimum: 1, maximum: 120, description: "Contract length in months." }, clause: clauseRef },
+            properties: { value: { type: "integer", minimum: 1, maximum: 120, description: "Contract length in months. A length written in years counts: for \"3 năm\" or \"3 years\" give 36." }, clause: clauseRef },
           },
           monthly_wage: {
             type: "object", additionalProperties: false, required: ["amount", "currency", "clause"],
