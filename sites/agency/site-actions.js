@@ -1,10 +1,12 @@
 // The agency page's own action. Its assistant gets it as a website_* tool; other sites get
 // the same read through bridge/bridge-actions.js.
 import { Offers, OFFERS } from "./js/offers.js";
+import { Positions } from "./js/positions.js";
 
 export class AgencyActions {
   static registerActions(actions) {
     actions.register(AgencyActions.programTerms());
+    actions.register(AgencyActions.respondToProposal());
   }
 
   static programTerms(overrides = {}) {
@@ -25,5 +27,20 @@ export class AgencyActions {
     };
   }
 }
+
+// The agency's answer to a proposal comes from its code (js/positions.js), not from a model.
+AgencyActions.respondToProposal = (overrides = {}) => ({
+  name: "respond_to_proposal",
+  description: "Give this agency's position on each change in a proposal line that starts with PROPOSAL. Pass the whole line unchanged. Returns a line that starts with POSITIONS; repeat that line exactly. Changes nothing and agrees nothing.",
+  effect: "read",
+  inputSchema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["proposal"],
+    properties: { proposal: { type: "string", minLength: 8, maxLength: 900, description: "The proposal line, unchanged." } },
+  },
+  execute: (args) => Positions.respond(args.proposal),
+  ...overrides,
+});
 
 export const registerActions = AgencyActions.registerActions;

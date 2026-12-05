@@ -8,6 +8,7 @@
 import { Checks, RAISE } from "./checks.js";
 import { Redactor } from "./redact.js";
 import { validateRule } from "./rule-shape.js";
+import { Arbiter } from "./arbiter.js";
 
 export const PROGRAMS = ["titp", "ssw", "other"];
 export const CURRENCIES = ["JPY", "USD", "VND"];
@@ -86,6 +87,7 @@ export class Case {
     this.terms = null;
     this.desks = Object.fromEntries(DESK_KEYS.map((key) => [key, { state: "idle", cited: [], rejected: [], rules: [], findings: [] }]));
     this.agency = { state: "idle", said: null, comparison: [] };
+    this.negotiation = null;
   }
 
   onChange(listener) {
@@ -381,6 +383,69 @@ export class Case {
     this.agency.comparison = Checks.compareAgency(this.terms, this.agency.said, this.fx);
     this.changed("agency");
     return { ok: true, comparison: this.agency.comparison };
+  }
+
+  // --- asking the agency to change the contract ---------------------------------------
+
+  /** The points to raise, one per clause and term, as the arbiter's proposal items. */
+  raiseItems() {
+    const seen = new Map();
+    for (const finding of this.findings()) {
+      if (!finding.clause || !RAISE.has(finding.verdict) || finding.verdict === "unclear") continue;
+      const rule = this.desks[finding.desk].rules.find((r) => r.id === finding.rule_id);
+      if (!rule) continue;
+      const key = `${finding.clause}:${rule.check.term}`;
+      if (!seen.has(key)) seen.set(key, { term: rule.check.term, verdict: finding.verdict, clause: finding.clause, numbers: finding.numbers });
+    }
+    return Arbiter.items([...seen.values()]);
+  }
+
+  /**
+   * Build the proposal and commit to the worker's private limits. Nothing is sent here.
+   *
+   * :param limits: {term: number} the most the worker would pay for each amount item.
+   * :return: A promise of {ok, line, items} or a refusal.
+   */
+  async propose(limits = {}) {
+    const items = this.raiseItems();
+    if (!items.length) return { ok: false, reason: "There is nothing to ask the agency to change.", field: "findings" };
+    const kept = {};
+    for (const item of items) {
+      if (item.kind !== "amount") continue;
+      const wanted = limits[item.term];
+      if (wanted !== undefined && !(typeof wanted === "number" && wanted >= 0)) return { ok: false, reason: "The limit must be a number.", field: item.term };
+      // A private limit above the published ceiling is cut down to the ceiling.
+      kept[item.term] = Math.min(wanted ?? item.ask, item.ask);
+    }
+    const { commitment, nonce } = await Arbiter.commit(kept);
+    this.negotiation = { state: "proposed", items, limits: kept, nonce, commitment, line: Arbiter.proposalLine(items, commitment), outcome: null, ignored: [] };
+    this.changed("negotiation");
+    return { ok: true, line: this.negotiation.line, items };
+  }
+
+  /**
+   * Record the agency's positions and let the arbiter settle each item.
+   *
+   * :param args: {positions: string} the agency's line, starting with POSITIONS.
+   * :return: {ok, outcome, agreed, open} or a refusal.
+   */
+  recordPositions(args) {
+    if (!this.negotiation) return { ok: false, reason: "No proposal was made on this page, so there is nothing to settle.", field: "proposal" };
+    if (!this.allowedOrigins.has(this.deskSources.agency?.host)) {
+      return { ok: false, reason: "The visitor has not agreed to ask the agency in this session.", field: "agency" };
+    }
+    if (!/POSITIONS/.test(String(args.positions))) return { ok: false, reason: "The agency's answer has no POSITIONS line, so nothing was settled.", field: "positions" };
+    const { positions, ignored } = Arbiter.parsePositions(args.positions, this.negotiation.items);
+    const settled = Arbiter.settle(this.negotiation.items, { limits: this.negotiation.limits }, positions);
+    Object.assign(this.negotiation, { state: "settled", outcome: settled.outcome, items: settled.items, ignored });
+    this.changed("negotiation");
+    return {
+      ok: true,
+      outcome: settled.outcome,
+      agreed: settled.items.filter((item) => item.result === "agreed").map((item) => item.term),
+      open: settled.items.filter((item) => item.result !== "agreed").map((item) => ({ term: item.term, why: item.why })),
+      ignored,
+    };
   }
 
   // --- erasing ------------------------------------------------------------------------

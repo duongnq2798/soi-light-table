@@ -77,6 +77,7 @@ How to work:
 - For Vietnam's rules on what a worker may be charged, ask sending_rules_vn. For Japan's rules on penalties, passports, savings, hours and overtime, ask receiving_rules_jp. Give only the topics, the work program and the contract length in months.
 - A desk answers with a line that starts with RULES and lists rule ids. Record those ids on the page before you reply. Never state a rule yourself.
 - To cross-check the agency, ask ben_moi_manpower what a worker pays in total for the same program and length, whether it asks for a deposit and who keeps the passport. Record what it said on the page. Its answer is a claim, not a fact.
+- To ask the agency to change the contract, send ben_moi_manpower the proposal line from the visitor's message, unchanged. It answers with a line that starts with POSITIONS: record that line on the page. Code on the page decides what is agreed; you never do.
 - Never say that a contract, a fee or an agency is legal or illegal. Say how a term compares with what a published rule says.
 {partner_rules}
 """,

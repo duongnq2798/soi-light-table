@@ -134,7 +134,7 @@ Neuro SAN network format, Node.js (build and tests), Cloudflare Pages.
 the official `build_network.mjs --check` and `check_partner.mjs`. The run uses internal
 delegation, five site actions with effect classes, three cross-origin peer networks,
 bridge reads, consent before every contact, a closed peer policy and a default router
-plus BYOK. 35 unit tests cover the comparison, redaction and fail-closed paths. Not yet
+plus BYOK. 42 unit tests cover the comparison, redaction and fail-closed paths. Not yet
 tested with a real model key; the docs say so.
 
 **Design.** One picture carried through the product: a sheet on a light table. One

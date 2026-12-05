@@ -7,7 +7,7 @@ own) and the desktop app's built-in browser pane.
 
 | Check | Result |
 | --- | --- |
-| Unit tests | 35 of 35 pass |
+| Unit tests | 42 of 42 pass |
 | Official `build_network.mjs --check`, four networks, local and prod builds | Pass. One optional warning each: no CRUSE block |
 | Official `check_partner.mjs` on the four live network URLs | OK for all four. One warning each: the host redirects `/bridge/action-bridge.html` to `/bridge/action-bridge`; the runtime follows it |
 | Live CORS headers (curl) | `Access-Control-Allow-Origin: *` on manifests, network files and `rules.json` |

@@ -124,3 +124,23 @@ Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). The browser runtime in
 `vendor/agentify-website/runtime` is the agentify-website skill's copy of nsdeploy
 (Apache-2.0), unchanged; the upstream commit is in `vendor/agentify-website/UPSTREAM_COMMIT`.
 Fonts (Bricolage Grotesque, Be Vietnam Pro, Xanh Mono) are under the SIL Open Font License 1.1.
+
+## Asking the agency to change the contract (arbiter)
+
+After the comparison, the slip offers one more step: send the agency one proposal built
+from the findings ("remove the brokerage fee", "service charge at most the published
+ceiling"). The agency's own code answers each point, and `sites/soi/js/arbiter.js`, which
+is plain code, settles it. No model decides anything.
+
+- The worker's private limit is never sent. The proposal carries a SHA-256 commitment to
+  it, and the slip later shows the limit and nonce so the agency can check it was not
+  changed after its answer.
+- An amount settles only if the agency's lowest is at or under the worker's limit, at the
+  midpoint. Nothing is ever agreed above a published ceiling, whatever the limit says.
+- A point the agency refuses stays open, and the slip says not to sign while one is.
+- Limits, stated plainly: the agency site is fictional and static, so its "lowest amount"
+  is readable in `sites/agency/js/positions.js`; the arbiter runs on the worker's page, not
+  on neutral ground; the result is a record of positions, not a contract.
+
+The amount rule follows the deterministic arbiter described by the Cognizant AI Lab,
+applied per contract term rather than to a single price. Tests: `tests/arbiter.test.mjs`.

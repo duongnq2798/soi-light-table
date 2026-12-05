@@ -22,6 +22,7 @@ class SiteActions {
     actions.register(SiteActions.recordTerms());
     actions.register(SiteActions.applyDeskRules());
     actions.register(SiteActions.recordAgencyAnswer());
+    actions.register(SiteActions.recordAgencyPositions());
     actions.register(SiteActions.eraseCase());
   }
 
@@ -127,6 +128,21 @@ class SiteActions {
         },
       },
       execute: (args) => App.page.case.recordAgencyAnswer(args),
+    };
+  }
+
+  static recordAgencyPositions() {
+    return {
+      name: "record_agency_positions",
+      description: "Call it right after the agency answered a proposal in this turn, with its line that starts with POSITIONS, copied exactly. The page's arbiter, which is code, settles each item against the visitor's private limits and the published rules. Returns what was agreed and what stays open. Report only that. You cannot agree anything yourself.",
+      effect: "write",
+      inputSchema: {
+        type: "object",
+        additionalProperties: false,
+        required: ["positions"],
+        properties: { positions: { type: "string", minLength: 9, maxLength: 900, description: "The agency's POSITIONS line, unchanged." } },
+      },
+      execute: (args) => App.page.case.recordPositions(args),
     };
   }
 

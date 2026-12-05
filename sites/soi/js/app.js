@@ -44,7 +44,7 @@ export class Page {
     this.ready = new Promise((resolve) => { this.markReady = resolve; });
     this.running = false;
     this.finishedAt = null;
-    this.steps = Object.fromEntries(STEPS.map((step) => [step, { ui: "idle", sent: "", says: "", blocked: null, card: null }]));
+    this.steps = Object.fromEntries([...STEPS, "negotiate"].map((step) => [step, { ui: "idle", sent: "", says: "", blocked: null, card: null }]));
     this.showOriginal = false;
     if (!this.case.restore()) this.loadSample(SAMPLES[0].id, { silent: true });
     this.case.onChange((what) => this.onCaseChange(what));
@@ -107,7 +107,7 @@ export class Page {
 
   resetRun() {
     this.finishedAt = null;
-    for (const step of STEPS) this.steps[step] = { ui: "idle", sent: "", says: "", blocked: null, card: null };
+    for (const step of [...STEPS, "negotiate"]) this.steps[step] = { ui: "idle", sent: "", says: "", blocked: null, card: null };
   }
 
   /** The agency step applies only when the contract's agency is the one whose site Soi knows. */
@@ -138,6 +138,9 @@ export class Page {
     const program = { titp: "technical intern training", ssw: "specified skilled worker" }[terms.program] || "work-abroad";
     const months = terms.contract_months ? `${terms.contract_months} months` : "unstated length";
     const reply = this.lang === "vi" ? "Reply in Vietnamese." : "Reply in English.";
+    if (step === "negotiate") {
+      return `Step: negotiate\nSend the agency this proposal unchanged, then record its POSITIONS line on the page.\nRequest: "${this.case.negotiation.line}"\n${reply}`;
+    }
     if (step === "read") {
       return `Step: read\nAsk term_reader to read the contract on the page and record its terms. Then tell me what the contract does not state.\n${reply}`;
     }
@@ -158,6 +161,7 @@ export class Page {
     this.running = true;
     this.resetRun();
     for (const key of ["sending", "receiving", "agency"]) this.case.forget(key);
+    this.case.negotiation = null;
     this.render();
     await this.ready;
     try {
@@ -227,7 +231,9 @@ export class Page {
       if (step) this.steps[step].card = card; else this.extraCard = card;
       this.setStatus(this.t("status_wait", { label: info.peerLabel }));
       this.renderAsked();
-      document.querySelector(".ask-card h3")?.focus();
+      const title = document.querySelector(".ask-card h3");
+      if (this.steps.negotiate.ui === "working") title?.scrollIntoView({ block: "center" });
+      title?.focus();
     });
   }
 
@@ -733,11 +739,85 @@ export class Page {
     };
   }
 
+  // --- asking the agency to change the contract ----------------------------------------
+
+  /** Send the proposal and let the arbiter settle the agency's answer. One turn, one consent card. */
+  async negotiate() {
+    if (this.running || !this.agencyKnown()) return;
+    const limits = {};
+    for (const input of document.querySelectorAll("[data-limit]")) {
+      const value = Number(input.value);
+      if (input.value !== "" && Number.isFinite(value)) limits[input.dataset.limit] = value;
+    }
+    const made = await this.case.propose(limits);
+    if (!made.ok) { this.setStatus(made.reason); return; }
+    this.running = true;
+    this.steps.negotiate = { ui: "working", sent: "", says: "", blocked: null, card: null };
+    this.render();
+    this.setStatus(this.t("status_ask", { label: this.stepLabel("agency") }));
+    try {
+      this.steps.negotiate.says = await this.turn(this.stepMessage("negotiate"), "negotiate");
+      this.steps.negotiate.ui = "done";
+      this.setStatus(this.t("status_negotiated"));
+    } catch (error) {
+      this.steps.negotiate.ui = "failed";
+      this.setStatus(this.t("status_stopped", { reason: String(error?.message || error) }));
+    } finally {
+      this.running = false;
+      this.render();
+      document.querySelector("#negotiation-title")?.focus({ preventScroll: true });
+    }
+  }
+
+  itemLine(item) {
+    const name = this.t(`term_${item.term}`);
+    if (item.result === "agreed") {
+      if (item.kind === "amount") {
+        return `${name}: ${this.t("neg_agreed_amount", { agreed: this.money(item.agreed, item.currency), was: this.money(item.was, item.currency), floor: this.money(item.floor, item.currency), limit: this.money(Math.min(this.case.negotiation.limits[item.term], item.ask), item.currency) })}`;
+      }
+      return `${name}: ${this.t(item.kind === "remove" ? "neg_agreed_remove" : "neg_agreed_value", { value: item.ask })}`;
+    }
+    return `${name}: ${this.t(`neg_open_${item.why}`, { floor: item.floor !== undefined ? this.money(item.floor, item.currency) : "" })}`;
+  }
+
+  negotiationPart() {
+    if (!this.agencyKnown()) return null;
+    const negotiation = this.case.negotiation;
+    const items = negotiation?.state === "settled" ? negotiation.items : this.case.raiseItems();
+    if (!items.length) return null;
+    if (negotiation?.state === "settled") {
+      const agreed = negotiation.items.filter((item) => item.result === "agreed");
+      const open = negotiation.items.filter((item) => item.result !== "agreed");
+      return h("section", { class: "slip-part negotiation", "data-outcome": negotiation.outcome },
+        h("h3", { id: "negotiation-title", tabindex: "-1", text: this.t(`neg_outcome_${negotiation.outcome}`, { agreed: agreed.length, open: open.length }) }),
+        agreed.length ? h("ul", { class: "neg-list neg-agreed" }, ...agreed.map((item) => h("li", { text: this.itemLine(item) }))) : null,
+        open.length ? h("ul", { class: "neg-list neg-open" }, ...open.map((item) => h("li", { text: this.itemLine(item) }))) : null,
+        h("p", { class: "slip-note", text: this.t("neg_not_binding") }),
+        h("details", {},
+          h("summary", { text: this.t("neg_seal_title") }),
+          h("p", { class: "slip-note", text: this.t("neg_seal_text") }),
+          h("p", { class: "ledger neg-seal" }, h("bdi", { text: `commit=${negotiation.commitment}` })),
+          h("p", { class: "ledger neg-seal" }, h("bdi", { text: `limits=${JSON.stringify(negotiation.limits)} nonce=${negotiation.nonce}` }))),
+        h("button", { class: "btn btn-small", type: "button", text: this.t("neg_again"), disabled: this.running, onclick: () => { this.case.negotiation = null; this.render(); } }),
+      );
+    }
+    const amounts = items.filter((item) => item.kind === "amount");
+    return h("section", { class: "slip-part negotiation" },
+      h("h3", { id: "negotiation-title", tabindex: "-1", text: this.t("neg_title") }),
+      h("p", { text: this.t("neg_text", { n: items.length }) }),
+      ...amounts.flatMap((item) => [
+        h("label", { for: `limit-${item.term}`, text: this.t("neg_limit_label", { term: this.t(`term_${item.term}`), ceiling: this.money(item.ask, item.currency) }) }),
+        h("input", { id: `limit-${item.term}`, class: "neg-input ledger", type: "number", inputmode: "numeric", min: "0", max: String(item.ask), step: "1000", value: String(item.ask), "data-limit": item.term }),
+      ]),
+      h("button", { class: "btn btn-primary", type: "button", text: this.t("neg_button", { n: items.length }), disabled: this.running, onclick: () => this.negotiate() }),
+    );
+  }
+
   renderSlip() {
     const slip = document.querySelector("#slip");
     if (!slip) return;
     const anyDesk = DESK_KEYS.some((key) => this.case.desks[key].state === "applied");
-    if (!anyDesk || this.running) { slip.hidden = true; slip.replaceChildren(); return; }
+    if (!anyDesk || (this.running && this.steps.negotiate.ui !== "working")) { slip.hidden = true; slip.replaceChildren(); return; }
     const model = this.slipModel();
     const count = model.raise.length + model.agency.length;
     const section = (title, nodes) => (nodes.length ? h("section", { class: "slip-part" }, h("h3", { text: title }), ...nodes) : null);
@@ -755,6 +835,7 @@ export class Page {
         h("p", { class: "slip-ref" },
           h("a", { href: `#clause-${group.clause}`, text: this.t("clause_ref", { n: group.clause.replace(/^c/, "") }) }), " · ",
           ...group.items.flatMap((item, index) => [index ? "; " : "", h("a", { href: item.rule.source.url, rel: "noopener noreferrer", target: "_blank", text: `${item.rule.source.title}, ${item.rule.source.locator}` })])))))].filter(() => model.raise.length)),
+      this.negotiationPart(),
       section(this.t("slip_agency"), model.agency.map((item) => h("p", { class: "slip-agency ledger", text: `${this.t(`subj_${item.subject}`)}: ${this.t("agency_said")} ${this.agencyValue(item, item.said)} · ${this.t("agency_contract")} ${this.agencyValue(item, item.contract)}` }))),
       section(this.t("slip_where"), model.where.length ? [h("ul", {}, ...model.where.map(ruleLine))] : []),
       section(this.t("slip_know"), model.know.length ? [h("ul", {}, ...model.know.map(ruleLine))] : []),

@@ -4,6 +4,7 @@ import { AgencyActions } from "../site-actions.js";
 class BridgeActions {
   static registerActions(actions) {
     actions.register(AgencyActions.programTerms({ availability: "bridge", callerOrigins: ["*"] }));
+    actions.register(AgencyActions.respondToProposal({ availability: "bridge", callerOrigins: ["*"] }));
   }
 }
 

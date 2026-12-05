@@ -119,7 +119,14 @@ function clerk({ user, calls }, tools, system) {
 
 // --- the agency's sales assistant ------------------------------------------------------
 
-function agency({ calls }, tools) {
+function agency({ user, calls }, tools) {
+  if (/^\s*PROPOSAL\b/.test(user)) {
+    const respondTool = toolNamed(tools, /^website_respond_to_proposal$/);
+    if (!respondTool) return { content: "We discuss contract changes at our office." };
+    if (!calls.length) return { tool: { name: respondTool, args: { proposal: user.trim() } } };
+    const answer = receipt(calls[0].result);
+    return { content: answer.ok ? answer.result.positions : "We discuss contract changes at our office." };
+  }
   const read = toolNamed(tools, /^website_get_program_terms$/);
   if (!read) return { content: "We offer overseas work programs. Our page has the details." };
   if (!calls.length) return { tool: { name: read, args: { program: "titp" } } };
@@ -168,7 +175,7 @@ const DESK_STEP = {
 function guide({ user, calls }, tools) {
   const vi = /Reply in Vietnamese/i.test(user);
   const say = (en, viText) => ({ content: vi ? viText : en });
-  const step = (user.match(/^Step: (read|sending|receiving|agency)\b/m) || [])[1];
+  const step = (user.match(/^Step: (read|sending|receiving|agency|negotiate)\b/m) || [])[1];
   const request = (user.match(/Request: "([^"]+)"/) || [])[1] || "";
 
   if (step === "read") {
@@ -231,6 +238,28 @@ function guide({ user, calls }, tools) {
     return say(
       differs ? `The agency's assistant answered, and ${differs} point(s) of its answer differ from the written contract. Its answer is a claim, not a fact.` : "The agency's assistant answered, and its answer matches the written contract.",
       differs ? `Trợ lý của công ty đã trả lời, và có ${differs} điểm khác với hợp đồng bằng văn bản. Câu trả lời đó chỉ là lời nói, chưa phải sự thật.` : "Trợ lý của công ty đã trả lời, và câu trả lời khớp với hợp đồng bằng văn bản.",
+    );
+  }
+
+  if (step === "negotiate") {
+    const ask = toolNamed(tools, /ben_moi_manpower$/);
+    const record = toolNamed(tools, /^website_record_agency_positions$/);
+    if (!calls.length) return { tool: { name: ask, args: { request } } };
+    const answer = partnerText(calls[0].result);
+    if (calls.length === 1) {
+      const line = (answer.match(/POSITIONS .+/) || [])[0];
+      if (partnerFailed(answer) || !line) {
+        return say(`The agency gave no position, so nothing was settled. (${answer.slice(0, 120)})`, `Công ty không nêu quan điểm nên chưa phân xử được gì. (${answer.slice(0, 120)})`);
+      }
+      return { tool: { name: record, args: { positions: line.trim() } } };
+    }
+    const settled = receipt(calls[1].result);
+    if (!settled.ok) return say(`The page could not settle the answer: ${settled.result?.reason || settled.status}.`, `Trang không phân xử được câu trả lời: ${settled.result?.reason || settled.status}.`);
+    const a = settled.result.agreed.length;
+    const o = settled.result.open.length;
+    return say(
+      `The page's arbiter settled it: ${a} change(s) agreed, ${o} still open. Nothing is binding until an amended contract is signed.`,
+      `Trọng tài của trang đã phân xử: ${a} điểm được đồng ý sửa, ${o} điểm còn bỏ ngỏ. Chưa có gì ràng buộc cho tới khi ký hợp đồng sửa đổi.`,
     );
   }
 

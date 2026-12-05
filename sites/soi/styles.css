@@ -212,6 +212,15 @@ mark { background: var(--lamp); color: inherit; padding: 0.05em 0.2em; border-ra
 .slip-ref, .slip-source, .slip-note { font-size: 0.8125rem; color: var(--muted); }
 .slip-part ul { display: grid; gap: 0.5rem; padding-left: 1.125rem; list-style: disc; font-size: 0.9375rem; }
 .slip-agency { font-size: 0.9375rem; }
+.negotiation { border: 2px solid var(--ink); border-radius: 0.75rem; padding: 1rem 1.125rem; display: grid; gap: 0.625rem; }
+.negotiation h3 { font-family: var(--proclaim); font-weight: 650; font-size: 1.25rem; line-height: 1.25; color: var(--ink); margin: 0; }
+.negotiation label { font-size: 0.9375rem; }
+.neg-input { font: inherit; font-family: var(--ledger); width: 100%; max-width: 16rem; border: 1.5px solid var(--line-strong); border-radius: 0.5rem; padding: 0.5rem 0.75rem; background: #fff; color: var(--ink); }
+.slip-part .neg-list { list-style: none; padding: 0; }
+.neg-list li { padding-left: 1.5rem; position: relative; }
+.neg-agreed li::before { content: ""; position: absolute; left: 0.2rem; top: 0.45em; width: 0.7rem; height: 0.4rem; border-left: 2px solid var(--clear); border-bottom: 2px solid var(--clear); transform: rotate(-45deg); }
+.neg-open li::before { content: ""; position: absolute; left: 0.1rem; top: 0.72em; width: 0.9rem; height: 2px; background: var(--raise); }
+.neg-seal { font-size: 0.8125rem; overflow-wrap: anywhere; }
 .slip-proof { font-size: 0.8125rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 0.75rem; }
 .slip-actions { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; }
 

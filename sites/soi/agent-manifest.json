@@ -83,6 +83,7 @@
       "record_terms",
       "apply_desk_rules",
       "record_agency_answer",
+      "record_agency_positions",
       "erase_case"
     ]
   }
