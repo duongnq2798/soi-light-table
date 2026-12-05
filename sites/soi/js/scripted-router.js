@@ -17,7 +17,7 @@ function chunk(delta, finish = null) {
 }
 
 /** Build the streamed reply for one decision of the policy. */
-export function streamFor(decision, { delayMs = 14 } = {}) {
+export function streamFor(decision, { delayMs = 12, wordsPerChunk = 5 } = {}) {
   const wait = () => new Promise((resolve) => setTimeout(resolve, delayMs));
   return new ReadableStream({
     async start(controller) {
@@ -33,10 +33,11 @@ export function streamFor(decision, { delayMs = 14 } = {}) {
         }));
         controller.enqueue(chunk({}, "tool_calls"));
       } else {
-        // Stream word by word, so the page shows the text arriving as it would from a model.
+        // Stream a few words at a time: the text arrives as it would from a model, without
+        // making anyone wait for a script to "type".
         const words = String(decision.content || "").split(/(?<=\s)/);
-        for (const word of words) {
-          controller.enqueue(chunk({ content: word }));
+        for (let i = 0; i < words.length; i += wordsPerChunk) {
+          controller.enqueue(chunk({ content: words.slice(i, i + wordsPerChunk).join("") }));
           if (delayMs) await wait();
         }
         controller.enqueue(chunk({}, "stop"));

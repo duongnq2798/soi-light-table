@@ -43,6 +43,8 @@ button { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
 .ledger { font-family: var(--ledger); font-variant-ligatures: none; font-variant-numeric: tabular-nums; }
 bdi { unicode-bidi: isolate; }
+/* Headings that only receive focus from a script (after a step finishes) need no ring. */
+h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus, span[tabindex="-1"]:focus { outline: none; }
 [hidden] { display: none !important; }
 
 /* --- proof line and header --------------------------------------------------------- */

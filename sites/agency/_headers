@@ -17,3 +17,9 @@
   Cache-Control: public, max-age=14400
 /fonts/*
   Cache-Control: public, max-age=604800
+/js/*
+  Cache-Control: public, max-age=600
+/bridge/*
+  Cache-Control: public, max-age=600
+/site-actions.js
+  Cache-Control: public, max-age=600

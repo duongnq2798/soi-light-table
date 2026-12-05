@@ -1,0 +1,16 @@
+Soi
+Copyright 2026 Nguyen Quoc Duong
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes:
+
+- The agentify-website skill (browser runtime, build and check scripts, templates)
+  from https://github.com/cognizant-ai-labs/agentic-web, Apache License 2.0.
+  The runtime is that skill's copy of the nsdeploy browser runtime
+  (https://github.com/cognizant-ai-lab/nsdeploy, Apache License 2.0).
+  It is vendored unchanged in vendor/agentify-website/; the upstream commit is
+  recorded in vendor/agentify-website/UPSTREAM_COMMIT.
+
+- Fonts under the SIL Open Font License 1.1 (licence texts next to the font files):
+  Bricolage Grotesque, Be Vietnam Pro, Xanh Mono.
