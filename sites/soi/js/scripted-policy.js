@@ -79,15 +79,31 @@ function partnerFailed(text) {
 
 // --- the rules clerk on a desk site ----------------------------------------------------
 
-function clerk({ user, calls }, tools) {
+/** The index of rule ids the kit writes into a clerk's instructions: "- id [topic; programs: a, b]". */
+function indexOf(system) {
+  return [...String(system).matchAll(/^- ([a-z][a-z0-9-]+) \[([a-z_]+); programs: ([^\]]+)\]$/gm)]
+    .map((m) => ({ id: m[1], topic: m[2], programs: m[3].split(",").map((p) => p.trim()) }));
+}
+
+/** Without the rules tool, name the rules from the published index and say where their words are. */
+function clerkFromIndex(system, user, program, why) {
+  const asked = user.toLowerCase();
+  const fits = indexOf(system).filter((rule) => program === "any" || rule.programs.includes(program) || rule.programs.includes("any"));
+  const wanted = fits.filter((rule) => rule.topic.split("_").some((word) => word.length > 3 && asked.includes(word)));
+  const rules = wanted.length ? wanted : fits;
+  if (!rules.length) return { content: `RULES none\n${why}` };
+  return { content: `RULES ${rules.map((rule) => rule.id).join("; ")}\n${why} These ids come from this desk's published index; the rules' own words are on the desk's page.` };
+}
+
+function clerk({ user, calls }, tools, system) {
   const find = toolNamed(tools, /^website_find_rules$/);
-  if (!find) return { content: "RULES none\nThis desk shares no rules with the site that asked." };
+  const program = /technical intern|thực tập/i.test(user) ? "titp" : /specified skilled|đặc định/i.test(user) ? "ssw" : "any";
+  if (!find) return clerkFromIndex(system, user, program, "The rules tool is not available to this caller.");
   if (!calls.length) {
-    const program = /technical intern|thực tập/i.test(user) ? "titp" : /specified skilled|đặc định/i.test(user) ? "ssw" : "any";
     return { tool: { name: find, args: { topic: "all", program } } };
   }
   const read = receipt(calls[0].result);
-  if (!read.ok) return { content: `RULES none\nThe rules could not be read (${read.result?.reason || read.status}).` };
+  if (!read.ok) return clerkFromIndex(system, user, program, `The rules tool did not answer (${read.result?.reason || read.status}).`);
   const asked = user.toLowerCase();
   const wanted = read.result.rules.filter((rule) => rule.topic.split("_").some((word) => word.length > 3 && asked.includes(word)));
   const rules = wanted.length ? wanted : read.result.rules;
@@ -236,5 +252,6 @@ export function respond(body) {
   const role = roleOf(body.messages || []);
   const policy = POLICY[role];
   if (!policy) return { content: "This is a scripted demo router. It only knows the agents of the Soi demo." };
-  return policy(turn(body.messages), body.tools || []);
+  const system = (body.messages || []).find((m) => m.role === "system");
+  return policy(turn(body.messages), body.tools || [], textOf(system?.content));
 }

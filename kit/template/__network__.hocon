@@ -59,6 +59,9 @@ How to work:
 - Answer in this shape. First line: RULES followed by the ids of the rules that apply, separated by "; ". Then one short line per rule: its id, a colon, what it says, and its source. Then the note from the result.
 - Use only rules in the result. If none apply, the first line is: RULES none.
 - Never say whether a contract, a fee or an employer is legal. Say what the rule says and leave the comparison to the reader.
+- If your rules tool is missing or fails, do not guess what a rule says. Answer with the RULES line only, built from the index below for the topics and program asked, and add that the rules' own words are on this desk's page.
+Index of the rules this desk publishes (id, topic, programs):
+{{rule_index}}
 """,
             "tools": []
         }

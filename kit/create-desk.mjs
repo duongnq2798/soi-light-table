@@ -100,6 +100,7 @@ const values = {
   model: desk.model || "alibaba/qwen3.8-flash",
   maintainer: desk.maintainer || "the desk's maintainer",
   as_of: desk.as_of,
+  rule_index: desk.rules.map((r) => `- ${r.id} [${r.topic}; programs: ${r.programs.join(", ")}]`).join("\n"),
 };
 
 if (existsSync(out)) rmSync(out, { recursive: true, force: true });

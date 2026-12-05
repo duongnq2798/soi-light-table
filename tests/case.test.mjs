@@ -193,6 +193,15 @@ test("scripted clerk reads the desk's rules, then answers only with ids from the
   assert.match(respond({ messages, tools: [] }).content, /^RULES none/);
 });
 
+test("scripted clerk falls back to the published index when the bridge does not answer", () => {
+  const system = sys("You are the rules clerk on the X website.\nIndex of the rules this desk publishes (id, topic, programs):\n- a-fee [service_fee; programs: any]\n- b-ssw [service_fee; programs: ssw]\n- c-hours [working_hours; programs: any]");
+  const user = { role: "user", content: "Rules on service fee for a technical intern training contract" };
+  const noTool = respond({ messages: [system, user], tools: [] });
+  assert.match(noTool.content, /^RULES a-fee\n/); // not the ssw-only rule, not the hours rule
+  const failed = respond({ messages: [system, user, ...called("1", "website_find_rules", {}, { status: "unknown", error: "Action bridge unavailable." })], tools: [tool("website_find_rules")] });
+  assert.match(failed.content, /^RULES a-fee\n.*did not answer/s);
+});
+
 test("scripted reader uses the prepared reading for a sample and refuses any other text", () => {
   const messages = [sys("You help the Soi assistant by reading a work-abroad contract into terms."), { role: "user", content: "Read the contract" }];
   const tools = [tool("website_get_case"), tool("website_record_terms")];
