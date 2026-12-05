@@ -1,0 +1,50 @@
+{
+  "ran_at": "2026-12-05T15:51:54.651Z",
+  "note": "term_reader instructions and tools as published; the runtime's extra per-agent notes are not included.",
+  "rows": [
+    {
+      "model": "claude-haiku-5-5",
+      "sample": "offer-with-problems",
+      "model_calls": 3,
+      "page_refusals": 0,
+      "seconds": 11.7,
+      "expected": 12,
+      "correct": 12,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "sample": "clean-offer",
+      "model_calls": 3,
+      "page_refusals": 0,
+      "seconds": 10.5,
+      "expected": 6,
+      "correct": 6,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "sample": "offer-with-problems",
+      "model_calls": 3,
+      "page_refusals": 0,
+      "seconds": 13.8,
+      "expected": 12,
+      "correct": 12,
+      "missed": [],
+      "extra": []
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "sample": "clean-offer",
+      "model_calls": 3,
+      "page_refusals": 0,
+      "seconds": 8.9,
+      "expected": 6,
+      "correct": 6,
+      "missed": [],
+      "extra": []
+    }
+  ]
+}
