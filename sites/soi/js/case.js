@@ -49,6 +49,51 @@ export class Numbers {
     return values;
   }
 
+  static DIGIT_WORDS = { không: 0, một: 1, mốt: 1, hai: 2, ba: 3, bốn: 4, tư: 4, năm: 5, lăm: 5, nhăm: 5, sáu: 6, bảy: 7, bẩy: 7, tám: 8, chín: 9 };
+  static SCALE_WORDS = { nghìn: 1e3, ngàn: 1e3, triệu: 1e6, tỷ: 1e9, tỉ: 1e9 };
+
+  /**
+   * Amounts written only in Vietnamese words, such as "một trăm triệu" (100,000,000).
+   * A run of number words counts only when it has a scale word (mười, mươi, trăm, nghìn,
+   * triệu, tỷ), so that "3 năm" (three years) is never read as the number five.
+   *
+   * :param text: The clause text.
+   * :return: A list of numeric values.
+   */
+  static inWords(text) {
+    const values = [];
+    const tokens = String(text).toLowerCase().split(/[^\p{L}]+/u).filter(Boolean);
+    let run = [];
+    const flush = () => {
+      const scaled = run.some((t) => t === "mười" || t === "mươi" || t === "trăm" || Object.hasOwn(Numbers.SCALE_WORDS, t));
+      if (scaled) {
+        let total = 0;
+        let current = 0;
+        let pending = null;
+        for (const token of run) {
+          if (Object.hasOwn(Numbers.DIGIT_WORDS, token)) { if (pending !== null) current += pending; pending = Numbers.DIGIT_WORDS[token]; }
+          else if (token === "mười") { current += 10; pending = null; }
+          else if (token === "mươi") { current += (pending ?? 1) * 10; pending = null; }
+          else if (token === "trăm") { current += (pending ?? 1) * 100; pending = null; }
+          else if (Object.hasOwn(Numbers.SCALE_WORDS, token)) {
+            current += pending ?? 0;
+            total += (current || 1) * Numbers.SCALE_WORDS[token];
+            current = 0;
+            pending = null;
+          }
+        }
+        values.push(total + current + (pending ?? 0));
+      }
+      run = [];
+    };
+    for (const token of tokens) {
+      const numeric = Object.hasOwn(Numbers.DIGIT_WORDS, token) || Object.hasOwn(Numbers.SCALE_WORDS, token) || ["mười", "mươi", "trăm", "linh", "lẻ"].includes(token);
+      if (numeric) run.push(token); else flush();
+    }
+    flush();
+    return values;
+  }
+
   /** "4.550" can be 4550 (grouping) or 4.55 (decimal): return each reading that is possible. */
   static readings(raw) {
     const out = new Set();
@@ -61,7 +106,7 @@ export class Numbers {
   }
 
   static states(text, value) {
-    return Numbers.in(text).some((found) => Math.abs(found - value) < 0.005);
+    return [...Numbers.in(text), ...Numbers.inWords(text)].some((found) => Math.abs(found - value) < 0.005);
   }
 }
 

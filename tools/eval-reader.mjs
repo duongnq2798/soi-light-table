@@ -2,7 +2,8 @@
 // Measures how a real model reads the sample contracts, with the same instructions, the
 // same tools and the same model client (runtime/llm.js) as the Soi page.
 //
-//   node tools/eval-reader.mjs [model ...]        needs ANTHROPIC_API_KEY in .env or the environment
+//   node tools/eval-reader.mjs [--hard] [model ...]   needs ANTHROPIC_API_KEY in .env or the environment
+//   --hard adds the harder fictional contracts in tests/corpus/hard-contracts.mjs
 //
 // For each model and sample it runs the term_reader agent's loop against a real Case
 // (so the page's own check refuses any number that is not in the cited clause), then
@@ -13,6 +14,7 @@ import { LlmClient } from "../vendor/agentify-website/runtime/llm.js";
 import { AgentNetwork } from "../vendor/agentify-website/runtime/kernel.js";
 import { Case } from "../sites/soi/js/case.js";
 import { SAMPLES, FX } from "../sites/soi/js/samples.js";
+import { HARD } from "../tests/corpus/hard-contracts.mjs";
 
 const ROOT = new URL("../", import.meta.url);
 if (!process.env.ANTHROPIC_API_KEY && existsSync(new URL(".env", ROOT))) {
@@ -51,7 +53,7 @@ function facts(reading) {
 
 async function readOnce(model, sample) {
   const c = new Case({ fx: FX, deskSources: {} });
-  c.load({ kind: "sample", sampleId: sample.id, names: sample.names, clauses: sample.clauses });
+  c.load({ kind: "pasted", names: sample.names, clauses: sample.clauses });
   const llm = new LlmClient({ baseUrl: "https://api.anthropic.com/v1", apiKey: key });
   const messages = [
     { role: "system", content: system },
@@ -84,17 +86,23 @@ async function readOnce(model, sample) {
       messages.push({ role: "tool", tool_call_id: call.id, content: typeof result === "string" ? result : JSON.stringify(result) });
     }
   }
-  const want = facts(sample.reading);
+  // Facts the page cannot confirm in the clause are a limit of the page, counted apart.
+  const unverifiable = new Set(sample.cannot_verify || []);
+  const want = new Set([...facts(sample.reading)].filter((f) => !unverifiable.has(f)));
   const got = facts(c.terms ? { ...c.terms, monthly_wage: c.terms.wage } : null);
   const missed = [...want].filter((f) => !got.has(f));
   const extra = [...got].filter((f) => !want.has(f));
-  return { model, sample: sample.id, model_calls: calls, page_refusals: refusals, seconds: Math.round((Date.now() - started) / 100) / 10, expected: want.size, correct: want.size - missed.length, missed, extra };
+  return { model, sample: sample.id, model_calls: calls, page_refusals: refusals, seconds: Math.round((Date.now() - started) / 100) / 10, expected: want.size, correct: want.size - missed.length, missed, extra, page_cannot_verify: [...unverifiable], recorded: Boolean(c.terms) };
 }
 
-const models = process.argv.slice(2).length ? process.argv.slice(2) : ["claude-haiku-5-5", "claude-sonnet-5-5"];
+const argv = process.argv.slice(2);
+const hard = argv.includes("--hard");
+const named = argv.filter((a) => !a.startsWith("--"));
+const models = named.length ? named : ["claude-haiku-5-5", "claude-sonnet-5-5"];
+const cases = hard ? [...SAMPLES, ...HARD] : SAMPLES;
 const rows = [];
 for (const model of models) {
-  for (const sample of SAMPLES) {
+  for (const sample of cases) {
     try {
       const row = await readOnce(model, sample);
       rows.push(row);
@@ -107,4 +115,9 @@ for (const model of models) {
     }
   }
 }
-writeFileSync(new URL("docs/reader-eval.json", ROOT), JSON.stringify({ ran_at: new Date().toISOString(), note: "term_reader instructions and tools as published; the runtime's extra per-agent notes are not included.", rows }, null, 2) + "\n");
+for (const model of models) {
+  const mine = rows.filter((r) => r.model === model && !r.error);
+  const sum = (k) => mine.reduce((n, r) => n + r[k], 0);
+  console.log(`TOTAL ${model}: ${sum("correct")}/${sum("expected")} facts, ${mine.reduce((n, r) => n + r.extra.length, 0)} extra, ${sum("page_refusals")} page refusals, ${rows.filter((r) => r.model === model && r.error).length} errors`);
+}
+writeFileSync(new URL(hard ? "docs/reader-eval-hard.json" : "docs/reader-eval.json", ROOT), JSON.stringify({ ran_at: new Date().toISOString(), note: "term_reader instructions and tools as published; the runtime's extra per-agent notes are not included.", rows }, null, 2) + "\n");

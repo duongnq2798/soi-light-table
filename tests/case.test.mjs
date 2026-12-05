@@ -274,3 +274,33 @@ test("asking again forgets the answer and the one-time consent, but keeps a stan
   c.erase();
   assert.equal(c.alwaysOrigins.size, 0);
 });
+
+test("the hard corpus is well formed: every expected reading passes the page's own check", async () => {
+  const { HARD } = await import("./corpus/hard-contracts.mjs");
+  assert.ok(HARD.length >= 7);
+  for (const item of HARD) {
+    const { c } = newCase();
+    c.load({ kind: "pasted", names: item.names, clauses: item.clauses });
+    const skip = new Set(item.cannot_verify || []);
+    const reading = structuredClone(item.reading);
+    reading.fees = reading.fees.filter((f) => !skip.has(`fee:${f.kind}:${f.amount}:${f.currency}:${f.clause}`));
+    const ok = c.recordTerms(reading);
+    assert.equal(ok.ok, true, `${item.id}: ${ok.reason}`);
+    if (skip.size) assert.equal(c.recordTerms(item.reading).ok, false, `${item.id}: the page verified a fact listed as unverifiable`);
+    const seen = JSON.stringify(c.getCase());
+    for (const name of item.names) assert.ok(!seen.includes(name.value), `${item.id}: the agent's view contains ${name.value}`);
+  }
+});
+
+test("amounts written only in Vietnamese words are read, and ordinary words are not numbers", () => {
+  const words = (text) => Numbers.inWords(text);
+  assert.deepEqual(words("tiền ký quỹ một trăm triệu đồng"), [100000000]);
+  assert.deepEqual(words("hai mươi lăm triệu đồng"), [25000000]);
+  assert.deepEqual(words("một tỷ hai trăm triệu"), [1200000000]);
+  assert.deepEqual(words("ba nghìn sáu trăm đô la"), [3600]);
+  assert.deepEqual(words("mười lăm ngày"), [15]);
+  assert.deepEqual(words("bốn mươi tư giờ một tuần"), [44]); // "một" after "giờ" stands alone and is not a number
+  assert.deepEqual(words("thời hạn 3 năm, làm việc năm ngày một tuần"), []); // "năm" is "year" or a lone five: never counted
+  assert.ok(Numbers.states("nộp tiền ký quỹ một trăm triệu đồng", 100000000));
+  assert.ok(!Numbers.states("nộp tiền ký quỹ một trăm triệu đồng", 10000000));
+});
