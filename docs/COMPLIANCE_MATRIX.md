@@ -12,7 +12,7 @@ Evidence keys:
   warning each: Cloudflare redirects `/bridge/action-bridge.html` to
   `/bridge/action-bridge`, which the runtime follows).
 - **C** = live response headers read with curl.
-- **U** = unit tests, 34 of 34 pass (`node --test "tests/*.test.mjs"`).
+- **U** = unit tests, 35 of 35 pass (`node --test "tests/*.test.mjs"`).
 - **E** = end-to-end run in real Chrome on the live HTTPS sites, keyless scripted demo:
   7 + 12 rules applied, 9 clause findings and 3 agency differences, 12 points on the slip.
 

@@ -13,7 +13,7 @@ Your agent checks a work-abroad contract against published rules from independen
 ## Links
 
 - Website: https://soi-light-table.pages.dev
-- Source: https://github.com/duongnq2798/soi-light-table (TODO: confirm the repository is public)
+- Source: https://github.com/duongnq2798/soi-light-table (public)
 - Desk Kit (community tool): https://github.com/duongnq2798/soi-light-table/tree/main/kit
 - Rules desks built with the kit: https://sending-rules-vn.pages.dev and https://receiving-rules-jp.pages.dev
 - Fictional counterparty: https://ben-moi-manpower-demo.pages.dev
@@ -134,7 +134,7 @@ Neuro SAN network format, Node.js (build and tests), Cloudflare Pages.
 the official `build_network.mjs --check` and `check_partner.mjs`. The run uses internal
 delegation, five site actions with effect classes, three cross-origin peer networks,
 bridge reads, consent before every contact, a closed peer policy and a default router
-plus BYOK. 34 unit tests cover the comparison, redaction and fail-closed paths. Not yet
+plus BYOK. 35 unit tests cover the comparison, redaction and fail-closed paths. Not yet
 tested with a real model key; the docs say so.
 
 **Design.** One picture carried through the product: a sheet on a light table. One
@@ -170,7 +170,7 @@ tested, answer that the project does not use Otari.
 
 ## Screenshots to attach
 
-TODO: (1) the first screen on a phone in Vietnamese; (2) a consent card showing the exact
+Six are in `docs/screenshots/` (desktop English: first screen, marked contract, slip; phone Vietnamese: first screen, marked contract, slip). Still to capture by the entrant: (1) the first screen on a phone in Vietnamese; (2) a consent card showing the exact
 request; (3) the marked contract with margin notes on desktop; (4) the "Before you sign"
 slip; (5) a rules desk page.
 

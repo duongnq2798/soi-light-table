@@ -7,7 +7,7 @@ own) and the desktop app's built-in browser pane.
 
 | Check | Result |
 | --- | --- |
-| Unit tests | 34 of 34 pass |
+| Unit tests | 35 of 35 pass |
 | Official `build_network.mjs --check`, four networks, local and prod builds | Pass. One optional warning each: no CRUSE block |
 | Official `check_partner.mjs` on the four live network URLs | OK for all four. One warning each: the host redirects `/bridge/action-bridge.html` to `/bridge/action-bridge`; the runtime follows it |
 | Live CORS headers (curl) | `Access-Control-Allow-Origin: *` on manifests, network files and `rules.json` |
@@ -60,12 +60,12 @@ All with the first sample contract and the keyless scripted demo.
 | --- | --- | --- |
 | Local, four loopback origins | Read: 3 amounts, 4 practices. Vietnam desk: 7 rules applied, 4 to raise. Japan desk: 12 applied, 6 to raise. Agency: 3 differences | 8 to 15 s |
 | Live HTTPS, real Chrome, first run after a deploy | Same findings. Slip: 12 points | 53.5 s (CDN caches cold; one manifest took 5.2 s and one network file 8.2 s) |
-| Live HTTPS, second run | Vietnam step 9.3 s; the full run was not timed to the end | not measured |
+| Live HTTPS, real Chrome, after the speed changes below | Same findings, all four lamps lit. Slip: 12 points | 23.3 s (one run; network conditions varied a lot between runs that evening) |
 
 The live requests went to exactly four hosts: the Soi origin, the two desks and the agency.
 
 After those runs the scripted stream was made faster and cache headers were added for
-the desks' bridge files. The effect on live timing was not measured.
+the desks' bridge files, and Soi's page now preloads the runtime modules in parallel. The one run timed afterwards is the 23.3 s row above. In one earlier live run a desk's bridge did not answer within the runtime's 10 second limit; the page then showed its "needs its own window" card, as designed. Each desk's clerk now also carries an index of the desk's rule ids, so it can still name the rules when its tool does not answer; that path is covered by a unit test, not by a live run.
 
 ### Failure paths seen during development
 
