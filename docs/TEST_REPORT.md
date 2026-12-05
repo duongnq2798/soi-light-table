@@ -7,12 +7,15 @@ own) and the desktop app's built-in browser pane.
 
 | Check | Result |
 | --- | --- |
-| Unit tests | 42 of 42 pass |
+| Unit tests | 44 of 44 pass |
 | Official `build_network.mjs --check`, four networks, local and prod builds | Pass. One optional warning each: no CRUSE block |
 | Official `check_partner.mjs` on the four live network URLs | OK for all four. One warning each: the host redirects `/bridge/action-bridge.html` to `/bridge/action-bridge`; the runtime follows it |
 | Live CORS headers (curl) | `Access-Control-Allow-Origin: *` on manifests, network files and `rules.json` |
 | End-to-end, live HTTPS, real Chrome, keyless | Pass: all four parties answered |
-| Run with a real model key | Not tested |
+| Negotiation (arbiter), local, four origins, keyless | Pass: 9 points proposed, 7 agreed, 2 open. Not re-run on the live deployment |
+| Reading with a real model, 9 fictional contracts (script) | `claude-haiku-5-5` 62/62 facts; `claude-sonnet-5-5` 62/62 facts |
+| Flow with a real model (script, browser stood in for) | `claude-haiku-5-5` 9/9 and 5/5 checks; `claude-sonnet-5-5` 9/9 and 5/5 checks |
+| In-browser run on the live site with a real model key | Not tested |
 | Lighthouse, axe | Not run |
 
 ## Unit tests
@@ -32,7 +35,7 @@ Command: `node --test "tests/*.test.mjs"`.
   e-mails and birth dates; a leaking request is refused;
 - desk definition validation.
 
-`tests/case.test.mjs` (19 tests) covers:
+`tests/case.test.mjs` (22 tests) covers:
 
 - reading numbers as contracts write them ("4.800", "150 triệu", "18万");
 - both sample readings accepted; an invented number, a wrong clause and an unstated
@@ -49,8 +52,26 @@ Command: `node --test "tests/*.test.mjs"`.
 - splitting pasted text into clauses;
 - the scripted demo policy: the clerk answers only with ids from the result, the reader
   refuses text that is not a sample, the guide never applies rules when a desk failed;
+- the scripted clerk falls back to the desk's published index when the bridge does not
+  answer;
 - both languages have the same message keys and parameters; every recordable term has a
-  question; the shipped desk files are valid.
+  question; the shipped desk files are valid;
+- the hard corpus is well formed: every expected reading passes the page's own check;
+- amounts written only in Vietnamese words are read ("một trăm triệu"), and ordinary
+  words are not read as numbers ("3 năm" is not the number five).
+
+`tests/arbiter.test.mjs` (7 tests) covers:
+
+- an amount settles at the midpoint when the agency's lowest is at or under the
+  worker's limit;
+- no deal above the worker's limit, and a limit can never lift the published ceiling;
+- removals and bounds settle only on accept; a missing answer leaves the item open;
+- the agency's line is parsed strictly: unknown terms and malformed positions are
+  ignored and reported;
+- the proposal line never carries the private limit, a name or a number that looks
+  private;
+- the commitment binds the limit: the same limit verifies, a changed one does not;
+- end to end on the sample: the agency's code answers and the arbiter settles 7 of 9.
 
 ## End-to-end runs
 
@@ -79,6 +100,113 @@ the desks' bridge files, and Soi's page now preloads the runtime modules in para
   check. The desks now accept any program key.
 - A CSP that listed an IPv6 literal blocked one local desk; the step failed closed.
 
+## Negotiation run (arbiter)
+
+Keyless scripted run, local, four origins, first sample contract. After the comparison
+the slip offers "Ask the agency to change the contract". The page builds one proposal
+line from the findings. The agency's code (bridge read `respond_to_proposal`) answers
+each point. Soi's site action `record_agency_positions` records the POSITIONS line and
+`sites/soi/js/arbiter.js` settles each item. No model decides anything.
+
+| Observed | Result |
+| --- | --- |
+| Points proposed | 9 |
+| Agreed | 7 |
+| Open | 2: passport kept by someone else; compulsory savings. The agency refused |
+| Service charge, private limit 510,000 yen | Settled at 505,000 yen, down from 771,456 yen. The agency's lowest was 500,000 |
+| Service charge, default limit (the published ceiling, 540,000 yen) | Settled at 520,000 yen |
+
+The private limit is never sent. The proposal line carries a SHA-256 commitment to it,
+and the slip afterwards shows the limit and the nonce, so the agency can check that it
+was not changed. A unit test checks that the line does not carry the limit.
+
+Limits of this run:
+
+- It was run end to end locally. It was not re-run on the live deployment.
+- The agency site is fictional and static, so its "lowest amount" is readable in
+  `sites/agency/js/positions.js`.
+- The arbiter runs on the worker's page, not on neutral ground.
+- The commitment only proves the worker did not change the limit. It does not hide the
+  agency's floor.
+- The result is a record of positions, not a contract.
+
+## Evaluation with real models
+
+Provider: Anthropic's API, with a key supplied by the entrant in a local, git-ignored
+`.env`. The key is never printed or committed. Both scripts use the runtime's own model
+client (`runtime/llm.js`) and the instructions and tools as published. Build first:
+`node tools/build.mjs prod`.
+
+### Reading (`node tools/eval-reader.mjs --hard`)
+
+The script runs the `term_reader` agent's published instructions and tools against a
+real case object, so the page's own number-in-clause check refuses any number that is
+not in the cited clause. It then compares what was recorded with the expected reading,
+fact by fact.
+
+Contracts: 9, all fictional. The 2 samples and 7 harder ones in
+`tests/corpus/hard-contracts.mjs`: a merged clause; amounts with "triệu" and in words;
+Japanese-only working conditions; a broker payment and a wage deduction hidden in an
+appendix; distractor numbers with weekly hours not stated; a specified-skilled-worker
+program of 60 months; negations.
+
+| Model | Facts | Extra | Page refusals |
+| --- | --- | --- | --- |
+| `claude-haiku-5-5` | 62/62 | 0 | 0 |
+| `claude-sonnet-5-5` | 62/62 | 0 | 0 |
+
+3 model calls per contract, about 7 to 15 seconds each. This is the final run.
+
+### Flow (`node tools/eval-flow.mjs`)
+
+The script runs Soi's guide, each desk's clerk and the agency's sales assistant with
+their published instructions and tools. Steps on the problem sample: sending desk,
+receiving desk, agency cross-check, negotiation. Steps on the clean sample: the two
+desks.
+
+| Model | Problem sample | Clean sample | Model calls | Time |
+| --- | --- | --- | --- | --- |
+| `claude-haiku-5-5` | 9/9 checks | 5/5 checks | 20 and 10 | 39 s and 24 s |
+| `claude-sonnet-5-5` | 9/9 checks | 5/5 checks | 21 and 11 | 60 s and 33 s |
+
+What the checks found, for both models:
+
+- rules applied: 7 + 12;
+- points to raise: 4 and 6 on the problem sample, 0 and 0 on the clean sample;
+- rule ids rejected: 0;
+- agency differences: 3;
+- negotiation: PARTIAL, 7 agreed, service charge 520,000 yen;
+- no judgement of legality in the answers;
+- outgoing requests that contained a private detail: 0. Longest outgoing request: 280
+  characters.
+
+### Defects found by the evaluation, both fixed
+
+1. An amount written only in Vietnamese words ("một trăm triệu đồng") was refused by the
+   page's check and then silently dropped by the model. That deposit was missed. The
+   page now reads Vietnamese number words (`Numbers.inWords` in `sites/soi/js/case.js`).
+2. `claude-sonnet-5-5` left out the contract length when it was written as "3 năm",
+   because the instructions forbade converting numbers. The tool description now says a
+   length in years counts.
+
+A defect in the evaluator itself was also found and fixed. It first counted any use of
+the word "legal", which flagged "not legal advice". It now counts only judgements.
+
+### Limits of the evaluation
+
+- All contracts were written by the builder, and the product was fixed until they
+  passed. So 62/62 means no known error remains. It is not real-world accuracy.
+- One run per model and case in the final pass.
+- In the flow evaluation the browser is stood in for: partner agents run in-process,
+  consent is granted automatically, and the notes the runtime appends to each agent's
+  instructions are absent.
+- The reading step is preloaded in the flow evaluation. Reading is measured only by
+  the reading script.
+- The in-browser flow on the live site with a real key has still not been run by anyone.
+
+Result files: `docs/reader-eval.json`, `docs/reader-eval-hard.json`,
+`docs/flow-eval.json`.
+
 ## Manual checks
 
 - Screens looked at: 375 px (phone preset), about 800 px, 1440 px and 1920 px wide.
@@ -90,9 +218,16 @@ the desks' bridge files, and Soi's page now preloads the runtime modules in para
 
 ## Not tested
 
-- A real model with a real key (BYOK), including small models. The scripted demo does not
-  show how a model follows the instructions.
-- A pasted contract read by a model.
+- A real model with a real key in the browser (BYOK) on the live site. Two models were
+  measured through the evaluation scripts only; see above.
+- Models other than `claude-haiku-5-5` and `claude-sonnet-5-5`, and providers other than
+  Anthropic's API. Hosted Otari, the configured BYOK router, was not exercised.
+- Contracts not written by the builder, and real contracts.
+- More than one run per model and case.
+- The negotiation step on the live deployment, and the negotiation in a browser with a
+  real model.
+- The cross-origin loading, the consent cards and the runtime's appended notes with a
+  real model.
 - The erase dialog and the paste dialog clicked through in a browser.
 - The consent choices "Don't ask" and "don't stop me again" clicked in a browser (covered
   by unit tests of the case logic only).

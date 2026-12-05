@@ -12,7 +12,7 @@
 | Actor | What they might try |
 | --- | --- |
 | A peer site (a desk, the agency) | Steer the caller's model through its published instructions or its answers; learn what was asked |
-| A model | Invent a rule, a number or a rule id; skip a clause; put a name in a request |
+| A model | Invent a rule, a number or a rule id; skip a clause; put a name in a request; claim something was agreed |
 | A third-party script | Read the key or the contract |
 | Someone at the same computer later | Read the contract left in the browser |
 
@@ -33,10 +33,46 @@
 
 - Before any request to another origin, the page shows a card with the host and the full
   request text. Choices: ask, don't ask, or ask and don't stop me again for this site.
-- The page keeps its own record of agreed origins. `apply_desk_rules` and
-  `record_agency_answer` refuse unless the visitor agreed to that origin in this session.
+- The page keeps its own record of agreed origins. `apply_desk_rules`,
+  `record_agency_answer` and `record_agency_positions` refuse unless the visitor agreed
+  to that origin in this session.
 - Asking again after a skip or failure asks for consent again, unless the visitor chose
   the standing option.
+
+### Negotiation (arbiter)
+
+After the comparison the worker can ask the agency to change the contract. The page
+sends one proposal line built from the findings; the agency's code answers each point
+(bridge read `respond_to_proposal`); `record_agency_positions` records the answer and
+`sites/soi/js/arbiter.js` settles each item. No model decides anything.
+
+- **Two hard rules.** Nothing is agreed above a published ceiling, whatever the
+  worker's limit says: a limit above the ceiling is cut down to it. A refused point
+  stays open, and the slip says not to sign while one is open.
+- **Amounts.** A deal only if the agency's lowest is at or under the worker's limit, at
+  the midpoint.
+- **The private limit is never sent.** The proposal carries a SHA-256 commitment to the
+  limit and a random nonce. The slip later shows the limit and the nonce, so the agency
+  can check the limit was not changed after its answer. The commitment is written in
+  the letters a to p, so it never looks like a phone or document number to the PII guard.
+- **Consent.** The consent card shows the exact proposal line before it goes. The
+  line names terms and published limits only.
+- **The agency's answer is untrusted input.** It is parsed strictly. A position for a
+  term that was not proposed, or a malformed one, is ignored and reported. A point with
+  no answer stays open.
+- **The model carries, code decides.** The guide's instructions tell it to pass the
+  proposal unchanged and record the POSITIONS line. If it reports something else, the
+  slip still shows only what the arbiter settled.
+
+Limits:
+
+- The agency site is fictional and static, so its "lowest amount" is readable in its
+  source (`sites/agency/js/positions.js`). A real agency would keep it on its server.
+- The arbiter runs on the worker's page, not on neutral ground.
+- The commitment only proves the worker did not change the limit. It does not hide the
+  agency's floor.
+- The result is a record of positions, not a contract.
+- The negotiation step was run end to end locally. It was not re-run on the live sites.
 
 ### Peer policy
 
@@ -45,7 +81,7 @@ and the agency call nobody.
 
 ### Least-privilege actions
 
-- Five actions on Soi, each with an effect class. One is `irreversible` (`erase_case`)
+- Six actions on Soi, each with an effect class. One is `irreversible` (`erase_case`)
   and always opens a confirmation dialog owned by the page, not the model.
 - Input schemas use enums for programs, currencies, fee kinds, practices and desks, and
   reject extra keys.
@@ -65,6 +101,7 @@ and the agency call nobody.
 | To | What |
 | --- | --- |
 | A desk or the agency | Static file requests, and the bridge read's arguments (a topic and a program key). The request text is given to the peer's agent, which runs in this browser |
+| The agency, only if the worker asks it to change the contract | The proposal line, as the argument of the agency's bridge read: terms, published limits and the commitment. Not the private limit, not the contract |
 | The visitor's model provider (only with a key) | The redacted contract and the agents' messages |
 | Soi's own server | Nothing. There is none. The keyless demo answers inside the page |
 
@@ -88,6 +125,8 @@ The case is kept in `sessionStorage` for the tab and removed on Erase or when th
 | Desk answers with no rule ids | "The desk named no rule that it publishes" |
 | A rule id the desk does not publish | Ignored and counted in a warning line |
 | A number not written in the cited clause | The page refuses the whole reading and records nothing |
+| The agency refuses a point, gives no answer on it, or its lowest amount is above the worker's limit | The point stays open. The slip says not to sign while one is open |
+| The agency's answer has no POSITIONS line | Nothing is settled |
 | Bridge frame does not answer in 10 s | Offer to open the partner's window, or skip |
 | Keyless demo given a pasted contract | It says it is not an AI and reads nothing |
 | Agents fail to start | The contract and the limits remain readable; the status says so |
@@ -98,6 +137,9 @@ The case is kept in `sessionStorage` for the tab and removed on Erase or when th
   the spec asks for the visitor to see a write first. Soi's writes change only the
   visible page state and can be erased, but a model steered by a peer's text could call them.
 - **A model can skip a clause.** The page verifies what a model reports, not what it omits.
+  The reading evaluation found one such case: an amount written only in Vietnamese words
+  was refused by the page's check and then dropped by the model. The page now reads
+  Vietnamese number words. Other omissions remain possible.
 - **The desks are unofficial.** They are maintained in this repository. Their content is
   only as good as the last check; each shows its date.
 - **Vietnamese legal texts were read on a commercial legal database**, not the gazette.
@@ -108,7 +150,16 @@ The case is kept in `sessionStorage` for the tab and removed on Erase or when th
   pass. The paste dialog asks for the names for this reason.
 - **Other JavaScript on Soi's origin could read a stored key.** There is none besides the
   page and the runtime, and the CSP blocks third-party scripts.
-- **A real key was not used in testing.** The BYOK path is the runtime's stock path.
+- **A real key was not used in the browser.** The BYOK path is the runtime's stock path.
+  A real key was used only by the evaluation scripts (`tools/eval-reader.mjs`,
+  `tools/eval-flow.mjs`), which call `api.anthropic.com` with the runtime's own model
+  client. The key is read from the environment or a local, git-ignored `.env` and is
+  never printed or committed. In that evaluation, with `claude-haiku-5-5` and
+  `claude-sonnet-5-5`, 0 outgoing requests contained a private detail and 0 rule ids
+  were rejected. The scripts stand in for the browser, so they do not test consent
+  cards or cross-origin loading. See [TEST_REPORT.md](TEST_REPORT.md).
+- **The evaluation contracts were written by the builder.** The results show no known
+  error remains, not real-world accuracy.
 - **Not run:** an automated accessibility audit and a penetration test.
 
 ## Reporting

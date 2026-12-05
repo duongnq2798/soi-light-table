@@ -12,9 +12,16 @@ Evidence keys:
   warning each: Cloudflare redirects `/bridge/action-bridge.html` to
   `/bridge/action-bridge`, which the runtime follows).
 - **C** = live response headers read with curl.
-- **U** = unit tests, 42 of 42 pass (`node --test "tests/*.test.mjs"`).
+- **U** = unit tests, 44 of 44 pass (`node --test "tests/*.test.mjs"`).
 - **E** = end-to-end run in real Chrome on the live HTTPS sites, keyless scripted demo:
   7 + 12 rules applied, 9 clause findings and 3 agency differences, 12 points on the slip.
+- **L** = local end-to-end run on four loopback origins, keyless scripted demo, including
+  the negotiation: 9 points proposed, 7 agreed, 2 open. Not re-run on the live sites.
+- **M** = evaluation scripts (`tools/eval-reader.mjs --hard`, `tools/eval-flow.mjs`) with
+  the published instructions and tools and the runtime's own model client against
+  `api.anthropic.com`. `claude-haiku-5-5` and `claude-sonnet-5-5`: 62/62 facts each on 9
+  fictional contracts; 9/9 and 5/5 flow checks each. Not in the browser: partner agents
+  run in-process and consent is granted automatically. See [TEST_REPORT.md](TEST_REPORT.md).
 
 ## Devpost submission requirements
 
@@ -24,8 +31,8 @@ Evidence keys:
 | Public conforming `.json` describing an agent network | `/soi.network.json`, `/agent-manifest.json` (source `sites/soi/soi.hocon`) | Official build and partner checker | PASS | B, P, C |
 | A runtime that runs the network in the browser | `/runtime/` (agentify-website skill, unchanged) | Live run | PASS | E |
 | Interface for users or agents | `sites/soi/index.html`, `js/app.js`; network callable at `/soi` | Live run; partner checker | PASS | E, P |
-| Optional interface to configure LLMs and keys | Stock settings panel in the "AI model" drawer | Panel opens; not used with a real key | PARTLY TESTED | manual |
-| Network interacts with the website | 5 site actions, `sites/soi/site-actions.js` | Live run; unit tests of the operations | PASS | E, U |
+| Optional interface to configure LLMs and keys | Stock settings panel in the "AI model" drawer | Panel opens; not used with a real key. The model path was exercised through the evaluation scripts, not through this panel | PARTLY TESTED | manual, M |
+| Network interacts with the website | 6 site actions, `sites/soi/site-actions.js` | Live run for the first four steps; local run for `record_agency_positions`; unit tests of the operations | PASS | E, L, U |
 | Interacts with other agentic websites | 3 peer networks on 3 origins | Live run | PASS | E |
 | Can be called by other agentic websites | Manifest, bridge, CORS | Partner checker with no `--origin` | PASS | P |
 | Built with standard web technology | HTML, CSS, ES modules, static hosting | Inspection | PASS | repo |
@@ -40,11 +47,13 @@ Evidence keys:
 | --- | --- | --- | --- | --- |
 | Publish a two-agent network and manifest from an HTTPS host | `soi`: `soi_guide` + `term_reader` | Official build; live fetch | PASS | B, C |
 | Run it in a browser with the site's default router and model | In-page default router (`publisher_funded`), `js/scripted-router.js` | Live run | PASS, with a scripted stand-in, not a language model | E |
-| If BYOK is offered, demonstrate the user-selected path | Stock settings panel, `byok_router` | Not run with a real key | NOT TESTED | n/a |
+| If BYOK is offered, demonstrate the user-selected path | Stock settings panel, `byok_router` | Not run with a real key in the browser. The model path was exercised through the evaluation scripts with the runtime's own model client against `api.anthropic.com` | NOT TESTED in the browser; model path PASS in scripts | M |
 | Call an internal agent | `soi_guide` delegates to `term_reader` | Live run | PASS | E |
 | Call a grounded capability through MCP or a local site action | `website_get_case`, `website_record_terms`, `website_apply_desk_rules`, `website_record_agency_answer` | Live run | PASS (site actions; no MCP) | E |
+| Site action `record_agency_positions` (effect: write) | `sites/soi/site-actions.js`; settles in `sites/soi/js/arbiter.js` | Local run; unit tests of the arbiter; called by both real models in the flow evaluation | PASS locally; NOT TESTED on the live sites | L, U, M |
+| Bridge read `respond_to_proposal` on the agency (effect: read, every caller) | `sites/agency/site-actions.js`, `sites/agency/js/positions.js`, `bridge/bridge-actions.js` | Local run on four origins; unit test of the agency's answer; in the flow evaluation the code is called in-process, not through the bridge | PASS locally; NOT TESTED on the live sites | L, U, M |
 | After approval, load an exact named network from a second origin and run it locally | Three peers | Live run; card before contact | PASS | E, P |
-| With a user key, show the second site never receives it and cannot change the router | Reference runtime behaviour | Not run with a key | NOT TESTED here | n/a |
+| With a user key, show the second site never receives it and cannot change the router | Reference runtime behaviour | Not run with a key in the browser. The evaluation scripts run partner agents in-process, so they do not show this | NOT TESTED here | n/a |
 | Private context absent at the peer unless allowed | No sly_data is passed at all; redaction happens before any model | Unit test of what an agent can read | NOT IMPLEMENTED as sly_data; redaction PASS | U |
 | Stop an invalid network with a visible error | Reference runtime validation | Not exercised separately | NOT TESTED here | n/a |
 | Stop a composition cycle | Reference runtime | Not exercised | NOT TESTED here | n/a |
@@ -67,9 +76,9 @@ Evidence keys:
 | §3.3 `links.json` published | Each site | Partner checker | PASS | P |
 | §3.3 HTTPS in production | Cloudflare Pages | curl | PASS | C |
 | §4 Missing key stops the model call with a clear error | Runtime; Soi always has a default router | Not exercised | NOT TESTED | n/a |
-| §4 Key only to the selected router | Runtime | Not run with a key | NOT TESTED here | n/a |
+| §4 Key only to the selected router | Runtime | Not run with a key in the browser. In the evaluation scripts the only model host is `api.anthropic.com` | NOT TESTED in the browser | M |
 | §4 Restrictive CSP, few third-party scripts | `sites/soi/_headers`; no third-party script | Header seen on the live page; run completed under it | PASS | C, E |
-| §5 Peer definitions treated as untrusted | Page keeps only published rule ids; agency answer shown as a claim | Unit tests | PASS | U |
+| §5 Peer definitions treated as untrusted | Page keeps only published rule ids; agency answer shown as a claim; the agency's POSITIONS line is parsed strictly and settled by code | Unit tests; with real models, 0 rule ids rejected and 0 requests that contained a private detail | PASS | U, M |
 | §5 Fail closed, never shown as successful | Rail and slip states | Unit tests; seen locally | PASS | U |
 | §5 User-owned writes: runtime owns confirmation | `erase_case` is `irreversible` | Code | PARTLY TESTED | U |
 | §5 Observable execution | "Who was asked" rail: hosts, exact request, result; full trace in the drawer | Live run | PASS | E |
@@ -88,6 +97,8 @@ Evidence keys:
 ## Not run
 
 - The organizers' validator (not released yet).
-- A run with a real model and a real key.
+- A run in the browser with a real model and a real key. The model path was run through
+  the evaluation scripts only.
+- The negotiation step on the live deployment.
 - Lighthouse and axe.
 - Browsers other than Chrome.
