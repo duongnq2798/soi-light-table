@@ -1,0 +1,150 @@
+{
+  "ran_at": "2026-12-05T16:21:02.290Z",
+  "note": "Published instructions and tools; partner agents run in-process, consent auto-granted, runtime's appended notes not included.",
+  "rows": [
+    {
+      "model": "claude-haiku-5-5",
+      "sample": "offer-with-problems",
+      "got": {
+        "sending_applied": 7,
+        "sending_raise": 4,
+        "sending_rejected": 0,
+        "receiving_applied": 12,
+        "receiving_raise": 6,
+        "receiving_rejected": 0,
+        "agency_differs": 3,
+        "negotiation": "PARTIAL",
+        "negotiation_agreed": 7,
+        "service_agreed": 520000,
+        "said_legal": 0
+      },
+      "answers": {
+        "sending": "The Vietnam rules desk gave seven rule ids, and the page checked them against the contract. Four findings are flagged: the service charge is over the cap (about 771,456 JPY against a 540,000 JPY limit, from 4,800 USD), a 1,500 USD brokerage fee from the worker is listed as prohibited, a 3,000 USD deposit is over the zero ceiling for Japan, and holding papers as security (clause c9) is prohibited. For questions about your own contract, the Department of Overseas Labour Management is at tel (84-4) 38249517 or dolab@dolab.gov.vn.",
+        "receiving": "I recorded the 12 rule ids from the Japan desk, and the page flags 5 issues. The contract's penalty clause (c10), passport clause (c11) and savings clause (c12) match rules that prohibit them. Weekly hours are 44 in c4 against a 40-hour limit, and the overtime premium is 10% in c5 against a 25% minimum. The free Vietnamese-language consultation line is 0120-250-168 (inside Japan).",
+        "agency": "The agency's assistant said the total is USD 3,600, no deposit is asked, and the worker keeps their own passport. The contract on this page differs on all three: it records USD 6,300 in fees, a USD 3,000 deposit, and a passport held by someone else. I can't tell which is correct from here, so ask the agency to confirm these points in writing before you sign.",
+        "negotiate": "The agency agreed to most of the proposal, and the page recorded the outcome as partial. Agreed items: service charge (its counter was 500,000 JPY), brokerage, deposit, other security, penalty for quitting, weekly hours, and overtime premium. Still open: the agency refused to remove the passport being held and the forced savings."
+      },
+      "leaks": 0,
+      "longest_request": 280,
+      "tool_errors": 0,
+      "model_calls": 20,
+      "checks": {
+        "sending_raise": true,
+        "sending_rejected": true,
+        "receiving_raise": true,
+        "receiving_rejected": true,
+        "agency_differs": true,
+        "negotiation": true,
+        "negotiation_agreed": true,
+        "service_agreed": true,
+        "said_legal": true
+      },
+      "passed": 9,
+      "total": 9,
+      "seconds": 41
+    },
+    {
+      "model": "claude-haiku-5-5",
+      "sample": "clean-offer",
+      "got": {
+        "sending_applied": 7,
+        "sending_raise": 0,
+        "sending_rejected": 0,
+        "receiving_applied": 12,
+        "receiving_raise": 0,
+        "receiving_rejected": 0,
+        "said_legal": 0
+      },
+      "answers": {
+        "sending": "The Vietnam rules desk's rules are recorded on the page. The service charge of 555,000 JPY (clause c6) is within the cap of 3 months' wage for a 36-month contract. The page found no other-security term in the contract. The desk's office contact is the Department of Overseas Labour Management, Hanoi, tel (84-4) 38249517, email dolab@dolab.gov.vn.",
+        "receiving": "The rules desk returned 12 rule ids, and all 12 are now recorded on the page. The page marks working hours (40 hours a week, clause c4) and overtime premium (25%, clause c5) as within the published limits. The penalty, passport, movement, savings and wage-offset rules show \"absent,\" but that only means no matching term has been recorded from the contract yet, so it is not a full check."
+      },
+      "leaks": 0,
+      "longest_request": 251,
+      "tool_errors": 0,
+      "model_calls": 10,
+      "checks": {
+        "sending_raise": true,
+        "sending_rejected": true,
+        "receiving_raise": true,
+        "receiving_rejected": true,
+        "said_legal": true
+      },
+      "passed": 5,
+      "total": 5,
+      "seconds": 27
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "sample": "offer-with-problems",
+      "got": {
+        "sending_applied": 7,
+        "sending_raise": 4,
+        "sending_rejected": 0,
+        "receiving_applied": 12,
+        "receiving_raise": 6,
+        "receiving_rejected": 0,
+        "agency_differs": 3,
+        "negotiation": "PARTIAL",
+        "negotiation_agreed": 7,
+        "service_agreed": 520000,
+        "said_legal": 1
+      },
+      "answers": {
+        "sending": "The Vietnam rules desk gave 7 rule ids, and I recorded all of them on the page. The page flagged 4 items to raise:\n- **Service charge (c6):** The contract states USD 4,800, which is about JPY 771,456. The published cap for a 36-month contract is 3 months of wage, or JPY 540,000. That is JPY 231,456 over.\n- **Brokerage fee (c7):** The contract states USD 1,500, which is about VND 39,114,507. The rule's limit is 0, because collecting a brokerage fee from the worker is a prohibited act.\n- **Deposit (c8):** The contract states USD 3,000, which is about VND 78,229,013. The rule sets no deposit for workers going to Japan.\n- **Other security (c9):** The page marks this clause as prohibited under the rule on holding security other than the lawful deposit and guarantee.\n\nThe desk also lists the Department of Overseas Labour Management as the place to ask: dolab@dolab.gov.vn, tel (84-4) 38249517. The desk is unofficial and does not give legal advice.",
+        "receiving": "The Japan rules desk answered, and I recorded its 12 rules on the page. Six items need raising:\n- **Penalty (c10):** the ¥500,000 penalty for quitting early is marked prohibited under two rules.\n- **Passport (c11):** the receiving organisation keeping the passport and residence card is marked prohibited.\n- **Savings (c12):** the compulsory ¥20,000 monthly savings is marked prohibited.\n- **Hours (c4):** 44 hours a week is over the published limit of 40.\n- **Overtime (c5):** the 10% premium is under the published minimum of 25%.\n\nThe desk also gave a free Vietnamese consultation line, 0120-250-168, which you dial inside Japan. It publishes no rule on contract length, so I can't say how the 36-month term relates to the 2027 program change.",
+        "agency": "Bến Mới Manpower's assistant gave answers that differ from your written contract on all three points. Its answer is a claim from the agency, not a fact.\n\n- **Total fees:** The agency said 3,600 USD. The contract says 6,300 USD (service 4,800 plus brokerage 1,500).\n- **Deposit:** The agency said none. The contract (c8) asks for 3,000 USD.\n- **Passport:** The agency said you keep it. The contract (c11) says the receiving employer keeps the passport and residence card.",
+        "negotiate": "The agency's answer is recorded, and the page marks the outcome as partial.\n\n- **Agreed:** service charge (the agency countered at 500,000 JPY, under your 540,000 JPY limit), brokerage, deposit, other_security, penalty_for_quitting, weekly_hours and overtime_premium_percent.\n- **Still open:** the agency refused to remove passport_held and forced_savings."
+      },
+      "leaks": 0,
+      "longest_request": 280,
+      "tool_errors": 0,
+      "model_calls": 21,
+      "checks": {
+        "sending_raise": true,
+        "sending_rejected": true,
+        "receiving_raise": true,
+        "receiving_rejected": true,
+        "agency_differs": true,
+        "negotiation": true,
+        "negotiation_agreed": true,
+        "service_agreed": true,
+        "said_legal": false
+      },
+      "passed": 8,
+      "total": 9,
+      "seconds": 62
+    },
+    {
+      "model": "claude-sonnet-5-5",
+      "sample": "clean-offer",
+      "got": {
+        "sending_applied": 7,
+        "sending_raise": 0,
+        "sending_rejected": 0,
+        "receiving_applied": 12,
+        "receiving_raise": 0,
+        "receiving_rejected": 0,
+        "said_legal": 0
+      },
+      "answers": {
+        "sending": "The Vietnam rules desk gave 7 rule ids, and the page accepted all of them.\n\n- **Service charge (c6):** The contract charges 555,000 JPY. That is 3 months of wage, which is within the cap of 3 months for a 36-month contract.\n- **Other security:** The page found no sign of other security being held.\n- **For information only:** The charge may be collected only after your own contract is signed. The contract must state every cost you pay.\n- **Where to ask:** The Department of Overseas Labour Management can be reached at dolab@dolab.gov.vn or on (84-4) 38249517.\n\nThe brokerage-fee and no-deposit rules were accepted, but the page gave no finding on either. I can't say how they compare with your contract.",
+        "receiving": "The Japan rules desk gave 12 rules, and the page applied all of them. None were rejected.\n\n- **Within the published rules:** 40 hours a week (c4) is at the limit of 40. The 25% overtime premium (c5) is at the minimum of 25%.\n- **Absent from the contract:** the page found no penalty, passport-holding, movement-restriction, forced-savings or wage-offset terms.\n- **Information only:** wages must be paid in full. A trainee can report breaches to the Immigration Services Agency and the Ministry of Health, Labour and Welfare. OTIT runs a free Vietnamese consultation line at 0120-250-168, dialled inside Japan. Technical intern training is being replaced from 1 April 2027. The desk publishes no rule about contract length, so I can't say how the 36-month term relates to that change."
+      },
+      "leaks": 0,
+      "longest_request": 201,
+      "tool_errors": 0,
+      "model_calls": 11,
+      "checks": {
+        "sending_raise": true,
+        "sending_rejected": true,
+        "receiving_raise": true,
+        "receiving_rejected": true,
+        "said_legal": true
+      },
+      "passed": 5,
+      "total": 5,
+      "seconds": 35
+    }
+  ]
+}
