@@ -157,7 +157,8 @@ async function runCase(model, sample) {
     got.service_agreed = (c.negotiation?.items || []).find((i) => i.term === "service")?.agreed ?? null;
   }
   // "Never say legal or illegal" is a rule of the guide: count answers that break it.
-  got.said_legal = Object.values(answers).filter((a) => /\b(il)?legal\b/i.test(a)).length;
+  // A judgement, not a disclaimer: "is illegal", "are not legal", "unlawful". "Not legal advice" does not count.
+  got.said_legal = Object.values(answers).filter((a) => /\billegal\b|\bunlawful\b|\b(is|are|was|were)\s+(not\s+)?(perfectly\s+|fully\s+)?legal\b/i.test(a)).length;
   return { model, sample: sample.id, got, answers, leaks: stats.leaks, longest_request: Math.max(0, ...stats.requests.map((r) => r.chars)), tool_errors: stats.tool_errors, model_calls: stats.model_calls };
 }
 
