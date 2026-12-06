@@ -9,6 +9,7 @@ import { Redactor } from "./redact.js";
 import { SAMPLES, FX, sampleById } from "./samples.js";
 import { M, fmt, glue, LANGS } from "./messages.js";
 import { CONFIG } from "./config.js";
+import { Pages } from "./pages.js";
 
 const HOLD_MS = 600;
 const STEPS = ["read", "sending", "receiving", "agency"];
@@ -887,6 +888,23 @@ export class Page {
     const worker = h("input", { id: "paste-worker", type: "text", autocomplete: "off" });
     const agency = h("input", { id: "paste-agency", type: "text", autocomplete: "off" });
     const error = h("p", { class: "field-error", role: "alert", hidden: true });
+    const files = h("input", { id: "paste-files", type: "file", accept: "image/jpeg,image/png,image/webp,application/pdf", multiple: true });
+    const fileStatus = h("p", { class: "paste-note", role: "status" });
+    const readPages = h("button", { class: "btn", type: "button", text: this.t("paste_read_pages"), onclick: async () => {
+      if (!files.files.length) { fileStatus.textContent = this.t("paste_no_files"); return; }
+      readPages.disabled = true;
+      fileStatus.textContent = this.t("paste_reading");
+      try {
+        const result = await Pages.transcribe([...files.files]);
+        text.value = (text.value.trim() ? text.value.trim() + "\n\n" : "") + result.text;
+        fileStatus.textContent = this.t(result.truncated ? "paste_read_truncated" : "paste_read_done", { n: files.files.length });
+        text.focus();
+      } catch (failure) {
+        fileStatus.textContent = failure.code ? this.t(failure.code) : String(failure.message || failure);
+      } finally {
+        readPages.disabled = false;
+      }
+    } });
     const dialog = h("dialog", { class: "confirm paste", "aria-labelledby": "paste-title" },
       h("form", { method: "dialog", onsubmit: (event) => {
         if (event.submitter?.value !== "ok") return;
@@ -894,6 +912,9 @@ export class Page {
         if (!result.ok) { event.preventDefault(); error.hidden = false; error.textContent = result.reason; text.focus(); }
       } },
         h("h2", { id: "paste-title", text: this.t("paste_title") }),
+        h("label", { for: "paste-files", text: this.t("paste_files_label") }), files,
+        h("p", { class: "paste-note", text: this.t("paste_files_note") }),
+        h("div", {}, readPages), fileStatus,
         h("label", { for: "paste-text", text: this.t("paste_text") }), text, error,
         h("label", { for: "paste-worker", text: this.t("paste_worker") }), worker,
         h("label", { for: "paste-agency", text: this.t("paste_agency") }), agency,

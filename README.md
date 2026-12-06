@@ -155,3 +155,12 @@ length, and enforces a daily allowance per visitor address and in total. It stor
 daily counters and nothing else. When it refuses or cannot be reached, the two samples
 run as the scripted demo and the page says so. With your own key, the page talks to your
 provider directly and the proxy is not used.
+
+## Photos and PDFs
+
+In "Paste your own", a worker can choose up to six photos or a PDF of the contract.
+The page shrinks photos in the browser, the site's reader copies the pages out as text
+(`/v1/transcribe` in `workers/soi-reader`), and the text appears in the box for the
+worker to check against the paper before it goes on the table. Two things are stated in
+the dialog: a photo cannot have names removed before it is read, and a model copying out
+a page can misread a digit, so every number should be checked.

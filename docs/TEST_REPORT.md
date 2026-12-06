@@ -252,3 +252,20 @@ Run in real Chrome on https://soi-light-table.pages.dev through the site's free 
 The proxy's refusals were checked with curl: no Origin 403, another origin 403, Soi's
 origin without the secret 503 with a plain message. Not tested: reaching the daily
 allowance, and the scripted fallback after a refusal in a real browser run.
+
+## Photos and PDFs (6 December 2026)
+
+Run on the live site in real Chrome, through the page's own code (`js/pages.js`) and the
+site's reader. One run each.
+
+| Input | Result | Time |
+| --- | --- | --- |
+| A PNG image of five Vietnamese clauses drawn in the browser (2400 x 1300) | All five clauses copied out with every number and diacritic correct | 9.8 s |
+| A one-page PDF with three English clauses | All three clauses copied out correctly | not timed |
+| A JPEG with slight rotation and noise, sent to the reader with curl | Four clauses copied out correctly | not timed |
+
+Not tested: a real photo of a paper contract (shadows, folds, stamps, handwriting, skew),
+several pages at once, a long contract that reaches the reply limit, pages that are not a
+contract, and choosing the files by hand in the dialog (the test passed File objects to
+the same function the button calls). All three test inputs were clean, generated pages,
+so this shows the path works, not how well real photos are read.
