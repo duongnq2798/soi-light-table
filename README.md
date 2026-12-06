@@ -144,3 +144,14 @@ is plain code, settles it. No model decides anything.
 
 The amount rule follows the deterministic arbiter described by the Cognizant AI Lab,
 applied per contract term rather than to a single price. Tests: `tests/arbiter.test.mjs`.
+
+## The site's free reader (no key needed)
+
+With no key, a real model (`claude-haiku-5-5`) reads the contract through a small proxy,
+`workers/soi-reader` (a Cloudflare Worker), which is the default router in
+`agent-manifest.json` (spec section 4, "Default inference"). The proxy holds the site's
+provider key as a secret, serves only Soi's own origin, fixes the model and the reply
+length, and enforces a daily allowance per visitor address and in total. It stores two
+daily counters and nothing else. When it refuses or cannot be reached, the two samples
+run as the scripted demo and the page says so. With your own key, the page talks to your
+provider directly and the proxy is not used.

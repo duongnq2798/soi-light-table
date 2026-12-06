@@ -237,3 +237,18 @@ Result files: `docs/reader-eval.json`, `docs/reader-eval-hard.json`,
 - Firefox and Safari.
 - The runtime's own cycle, depth and budget limits.
 - The organizers' validator (not released).
+
+## Real model in the browser, on the live sites (6 December 2026)
+
+Run in real Chrome on https://soi-light-table.pages.dev through the site's free reader
+(`workers/soi-reader`, `claude-haiku-5-5`), with no key in the browser. One run each.
+
+| What | Result | Time |
+| --- | --- | --- |
+| Sample "An offer with problems", full run | Read: 3 amounts, 4 practices. Vietnam desk: 7 rules applied, 4 to raise. Japan desk: 12 applied, 6 to raise. Agency: 3 differences. Slip: 12 points. 21 model calls | 72.5 s |
+| Negotiation on that sample | 7 changes agreed, 2 still open; service charge 520,000 yen | not timed |
+| A pasted contract (not a sample): service charge 640,000 yen, a 1,200 USD "introducer support" payment in an appendix, passport kept by the receiving company | Read: 2 amounts, 1 practice. Vietnam desk: 2 to raise. Japan desk: 2 to raise. The agency step was skipped, as designed, because the contract's agency has no known assistant | 53.5 s |
+
+The proxy's refusals were checked with curl: no Origin 403, another origin 403, Soi's
+origin without the secret 503 with a plain message. Not tested: reaching the daily
+allowance, and the scripted fallback after a refusal in a real browser run.
