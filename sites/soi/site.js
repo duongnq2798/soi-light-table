@@ -7,7 +7,7 @@
 // plain page content.
 import { App } from "./js/app.js";
 import { CONFIG } from "./js/config.js";
-import { installScriptedRouter } from "./js/scripted-router.js";
+import { installScriptedRouter, installReaderFallback } from "./js/scripted-router.js";
 
 export class AssistantMount {
   static async start() {
@@ -15,6 +15,11 @@ export class AssistantMount {
     const siteBase = new URL("./", import.meta.url).href;
     try {
       installScriptedRouter(CONFIG.scriptedRouter, window);
+      // The site's free reader is a real model behind a small proxy. When it cannot answer,
+      // the scripted demo stands in, and the page says which one ran.
+      if (CONFIG.readerRouter !== CONFIG.scriptedRouter) {
+        installReaderFallback(CONFIG.readerRouter, (kind, reason) => App.page.noteRoute(kind, reason), window);
+      }
       const { boot } = await import("./runtime/index.js");
       const booted = await boot("#agent-app", {
         originUrl: siteBase,
@@ -25,9 +30,11 @@ export class AssistantMount {
       // developer console. Same module URL as the runtime's own import, so one instance.
       const { setActionWindowPrompt } = await import("./runtime/action-transport.js");
       setActionWindowPrompt((info) => App.page.askWindow(info));
-      status.textContent = booted.engine.publisherFundedLLM
-        ? "Agents ready on the scripted demo router (no AI). Add your own key below to use a real model."
-        : "Agents ready on your model.";
+      status.textContent = !booted.engine.publisherFundedLLM
+        ? "Agents ready on your model."
+        : CONFIG.readerRouter !== CONFIG.scriptedRouter
+          ? "Agents ready on the site's free reader (a real model, daily allowance). Add your own key below to use your model instead."
+          : "Agents ready on the scripted demo router (no AI). Add your own key below to use a real model.";
       return booted.engine;
     } catch (error) {
       status.textContent = "The agents could not start. You can still read the contract and the limits on this page.";

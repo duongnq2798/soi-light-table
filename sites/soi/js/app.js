@@ -46,6 +46,7 @@ export class Page {
     this.finishedAt = null;
     this.steps = Object.fromEntries([...STEPS, "negotiate"].map((step) => [step, { ui: "idle", sent: "", says: "", blocked: null, card: null }]));
     this.showOriginal = false;
+    this.route = { kind: "model", reason: "" };
     if (!this.case.restore()) this.loadSample(SAMPLES[0].id, { silent: true });
     this.case.onChange((what) => this.onCaseChange(what));
   }
@@ -69,7 +70,17 @@ export class Page {
   /** "scripted" while the keyless demo router answers; "model" once the visitor's own model does. */
   readerKind() {
     const llm = this.engine?.top?.llm;
-    return !llm || llm.publisherFunded ? "scripted" : "model";
+    if (llm && !llm.publisherFunded) return "model";
+    // The site's default router: a real model behind the reader proxy, unless it just fell back.
+    if (CONFIG.readerRouter !== CONFIG.scriptedRouter && this.route.kind === "model") return "funded";
+    return "scripted";
+  }
+
+  /** Told by the router wrapper which one answered the last model call. */
+  noteRoute(kind, reason = "") {
+    if (this.route.kind === kind && this.route.reason === reason) return;
+    this.route = { kind, reason };
+    this.renderLamp();
   }
 
   // --- numbers as people read them ----------------------------------------------------
@@ -417,9 +428,11 @@ export class Page {
       const kind = this.readerKind();
       const llm = this.engine?.top?.llm;
       reader.replaceChildren(
-        kind === "scripted" ? this.t("reader_scripted") : this.t("reader_model", { model: this.engine?.callerModel?.() || "your model", host: Page.hostOf(llm?.baseUrl) }),
+        kind === "funded" ? this.t("reader_funded")
+          : kind === "scripted" ? (this.route.kind === "scripted" && this.route.reason ? this.t("reader_fallback", { why: this.route.reason }) : this.t("reader_scripted"))
+            : this.t("reader_model", { model: this.engine?.callerModel?.() || "your model", host: Page.hostOf(llm?.baseUrl) }),
         " ",
-        kind === "scripted" ? h("button", { class: "linklike", type: "button", text: this.t("reader_switch"), onclick: () => this.openConsole() }) : null,
+        kind !== "model" ? h("button", { class: "linklike", type: "button", text: this.t("reader_switch"), onclick: () => this.openConsole() }) : null,
       );
     }
   }
@@ -824,7 +837,8 @@ export class Page {
     const ruleLine = ({ rule, site }) => h("li", {},
       h("span", { text: rule.plain[this.lang] || rule.plain.en }), " ",
       h("a", { class: "slip-source", href: rule.source.url, rel: "noopener noreferrer", target: "_blank", text: `${rule.source.title}, ${rule.source.locator}` }));
-    const reader = this.readerKind() === "scripted" ? this.t("slip_reader_scripted") : this.t("slip_reader_model", { model: this.engine?.callerModel?.() || "model" });
+    const kind = this.readerKind();
+    const reader = kind === "scripted" ? this.t("slip_reader_scripted") : this.t("slip_reader_model", { model: kind === "funded" ? "claude-haiku-5-5" : this.engine?.callerModel?.() || "model" });
     slip.hidden = false;
     slip.replaceChildren(...[
       h("h2", { id: "slip-title", tabindex: "-1", text: this.t("slip_title") }),

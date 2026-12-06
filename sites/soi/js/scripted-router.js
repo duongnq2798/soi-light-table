@@ -49,6 +49,40 @@ export function streamFor(decision, { delayMs = 12, wordsPerChunk = 5 } = {}) {
 }
 
 /**
+ * Watch the site's free reader and stand in for it when it cannot answer.
+ *
+ * Requests to `readerUrl` go to the network as they are. If the reader refuses (its daily
+ * allowance is used up, it is not set up, or it is unreachable), the scripted policy
+ * answers instead, so the two samples still run, and `onRoute` is told which one
+ * answered so the page can say so.
+ *
+ * :param readerUrl: The reader's address from the manifest.
+ * :param onRoute: Called with ("model") or ("scripted", reason).
+ * :param scope: The object whose fetch is wrapped (window).
+ */
+export function installReaderFallback(readerUrl, onRoute, scope = globalThis) {
+  const target = `${readerUrl.replace(/\/$/, "")}/chat/completions`;
+  const network = scope.fetch.bind(scope);
+  scope.fetch = async (input, init = {}) => {
+    const url = typeof input === "string" ? input : input?.url || String(input);
+    if (url !== target) return network(input, init);
+    let reason;
+    try {
+      const response = await network(input, init);
+      if (response.ok) { onRoute("model"); return response; }
+      reason = (await response.text()).slice(0, 200) || `HTTP ${response.status}`;
+    } catch (error) {
+      if (init.signal?.aborted) throw error;
+      reason = "it could not be reached";
+    }
+    onRoute("scripted", reason);
+    let body;
+    try { body = JSON.parse(String(init.body)); } catch { body = { messages: [] }; }
+    return new Response(streamFor(respond(body)), { headers: { "Content-Type": "text/event-stream", "X-Nsdeploy-LLM-Route": "mock" } });
+  };
+}
+
+/**
  * Answer requests to `baseUrl` in this page.
  *
  * :param baseUrl: The router address from the manifest, such as https://site/scripted-reader/v1.

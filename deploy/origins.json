@@ -4,13 +4,15 @@
     "SENDING_ORIGIN": "http://localhost:8081",
     "RECEIVING_ORIGIN": "http://[::1]:8083",
     "AGENCY_ORIGIN": "http://127.0.0.1:8084",
-    "LOCAL_PEERS": "http:"
+    "LOCAL_PEERS": "http:",
+    "READER_ROUTER": "http://127.0.0.1:8080/scripted-reader/v1"
   },
   "prod": {
     "SOI_ORIGIN": "https://soi-light-table.pages.dev",
     "SENDING_ORIGIN": "https://sending-rules-vn.pages.dev",
     "RECEIVING_ORIGIN": "https://receiving-rules-jp.pages.dev",
     "AGENCY_ORIGIN": "https://ben-moi-manpower-demo.pages.dev",
-    "LOCAL_PEERS": ""
+    "LOCAL_PEERS": "",
+    "READER_ROUTER": "https://soi-reader.maatonbase.workers.dev/v1"
   }
 }

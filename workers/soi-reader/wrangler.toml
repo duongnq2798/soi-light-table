@@ -1,0 +1,18 @@
+name = "soi-reader"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+[vars]
+# Only these pages may call the reader from a browser.
+ALLOWED_ORIGINS = "https://soi-light-table.pages.dev"
+# Model calls a day: one full run with the negotiation is about 30.
+DAILY_PER_VISITOR = "120"
+DAILY_TOTAL = "1500"
+
+[[kv_namespaces]]
+binding = "COUNTERS"
+id = "e195ad2a7de84a0c97a49437126a7b06"
+
+# The provider key is a secret, set once by the site owner:
+#   npx wrangler secret put ANTHROPIC_API_KEY

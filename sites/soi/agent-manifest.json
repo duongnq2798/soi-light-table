@@ -23,7 +23,7 @@
     }
   ],
   "llm_router": {
-    "base_url": "%%SOI_ORIGIN%%/scripted-reader/v1",
+    "base_url": "%%READER_ROUTER%%",
     "publisher_funded": true,
     "mock": false,
     "byok_router": "https://api.otari.ai/api/v1"

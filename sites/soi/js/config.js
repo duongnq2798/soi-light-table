@@ -6,6 +6,8 @@ const site = (label, url, extra = {}) => {
 };
 export const CONFIG = {
   scriptedRouter: "%%SOI_ORIGIN%%/scripted-reader/v1",
+  // The default router in agent-manifest.json: the site's free reader, or the scripted one.
+  readerRouter: "%%READER_ROUTER%%",
   desks: {
     sending: site("Sending-Side Rules Desk: Vietnam", "%%SENDING_URL%%", { seal: "circle", tool: "sending_rules_vn" }),
     receiving: site("Receiving-Side Rules Desk: Japan", "%%RECEIVING_URL%%", { seal: "square", tool: "receiving_rules_jp" }),
