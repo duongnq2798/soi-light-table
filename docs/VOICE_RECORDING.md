@@ -1,4 +1,4 @@
-# Recording your own narration
+| `11-desk-kit` | about 8 s | I built the desks with Desk Kit, my open-source tool. Anyone who can quote a rule can publish one. Thank you. || `10-measured` | about 9 s | I also tested it with real models, in scripts outside the browser: two Claude models read nine test contracts I wrote, with all sixty-two facts correct. || `09-negotiate` | about 9 s | The worker can also ask the agency to change the contract. Their limit is never sent. Code settles each point: seven changes agreed, two still open. || `08-slip` | about 6 s | The result is a page of questions to ask before signing, in Vietnamese, ready to print. || `07-notes` | about 9 s | Nine clauses differ from published rules. Every note shows the numbers and the rule's own words. The model only reads. My code does the checking. || `06-agency` | about 12 s | Then it asks the agency's own assistant what a worker pays, and the agency never sees that question. It said three thousand six hundred dollars. The contract says six thousand three hundred. || `05-desk-jp` | about 6 s | A second desk answers for Japan. Each desk's agent runs here, in the worker's own browser. || `04-desk-vn` | about 10 s | Then it asks another website: a rules desk for Vietnam. I made the card show the address and the exact words it will send, before anything leaves. || `03-lamp` | about 9 s | You hold the lamp, and an agent in your browser reads the terms. My code refuses any number that is not written in the contract. || `02-soi` | about 9 s | So I built Soi. It means: hold it up to the light. Before any agent reads a contract, names and passport numbers are replaced. || `01-problem` | about 10 s | I'm a solo developer from Vietnam. Every year, tens of thousands of Vietnamese workers sign a contract to work in Japan. Many pay more than the law allows. |# Recording your own narration
 
 The picture is already recorded. You only record your voice, one short file per shot,
 and the assembler fits each shot to your clip.
@@ -27,6 +27,8 @@ last lines the assembler prints show which file each shot used.
   after you press record.
 
 ## The lines
+
+They are written in the first person, as the person who built Soi explaining it. Add your name to the first line if you like ("I'm ..., a solo developer from Vietnam").
 
 | File name | Guide time | Say |
 | --- | --- | --- |
