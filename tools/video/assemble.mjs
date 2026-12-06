@@ -8,12 +8,20 @@
 // A bar at the top shows the address of the site on screen: the recording is of a
 // headless browser, which has no address bar of its own.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const demo = new URL("../../demo/", import.meta.url);
 const path = (name) => fileURLToPath(new URL(name, demo));
 const timeline = JSON.parse(readFileSync(new URL("timeline.json", demo), "utf8"));
+const PAD = 0.6; // seconds of quiet after each narration clip
+
+// The entrant's own voice wins: demo/voice/<shot>.(wav|m4a|mp3) replaces demo/audio/<shot>.mp3.
+function clipFor(id) {
+  for (const ext of ["wav", "m4a", "mp3"]) if (existsSync(new URL(`voice/${id}.${ext}`, demo))) return `voice/${id}.${ext}`;
+  return `audio/${id}.mp3`;
+}
+const seconds = (name) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path(name)]).toString().trim());
 const FONT = "C\\:/Windows/Fonts/segoeui.ttf";
 const BAR = 48;
 
@@ -35,16 +43,21 @@ const inputs = ["-i", path("raw.mp4")];
 let at = 0;
 timeline.shots.forEach((shot, i) => {
   const actual = shot.to - shot.from;
-  const target = shot.narration;
-  const factor = Math.min(1, target / actual);
+  // The shot lasts as long as its clip: the footage is played faster or slower to fit.
+  const clip = clipFor(shot.id);
+  const target = seconds(clip) + PAD;
+  const factor = target / actual;
+  shot.clip = clip;
+  shot.target = target;
   const address = shot.id.startsWith("11") ? timeline.desk : timeline.site;
   const speed = actual / target;
   let chain = `[0:v]trim=start=${shot.from.toFixed(3)}:end=${shot.to.toFixed(3)},setpts=(PTS-STARTPTS)*${factor.toFixed(5)},fps=30,trim=duration=${target.toFixed(3)},setpts=PTS-STARTPTS,`
     + `pad=1920:1080:0:${BAR}:color=0x16223b,drawtext=fontfile='${FONT}':text='${esc(address)}':x=28:y=12:fontsize=22:fontcolor=0xe6edea`;
   if (speed > 1.15) chain += `,drawtext=fontfile='${FONT}':text='${esc(`waiting for the other site, sped up x${speed.toFixed(1)}`)}':x=w-tw-28:y=12:fontsize=22:fontcolor=0xffd23f`;
   video.push(`${chain}[v${i}]`);
-  inputs.push("-i", path(`audio/${shot.id}.mp3`));
-  audio.push(`[${i + 1}:a]adelay=${Math.round(at * 1000)}:all=1,volume=1.0[a${i}]`);
+  inputs.push("-i", path(clip));
+  // Same loudness for every clip, whatever microphone recorded it.
+  audio.push(`[${i + 1}:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,aformat=channel_layouts=stereo,adelay=${Math.round(at * 1000)}:all=1[a${i}]`);
   at += target;
 });
 const total = at;
@@ -61,7 +74,9 @@ writeFileSync(new URL("filter.txt", demo), filter);
 execFileSync("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex_script", path("filter.txt"), "-map", "[v]", "-map", "[a]",
   "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", path("soi-demo.mp4")], { stdio: "inherit" });
 console.log(`demo/soi-demo.mp4: ${total.toFixed(1)} s`);
+if (total >= 120) console.log("WARNING: the video is 2 minutes or longer. The rules ask for less than 2:00: shorten a clip.");
 for (const shot of timeline.shots) {
-  const speed = (shot.to - shot.from) / shot.narration;
-  if (speed > 1.15) console.log(`  ${shot.id}: sped up x${speed.toFixed(1)}`);
+  const speed = (shot.to - shot.from) / shot.target;
+  const note = speed > 1.15 ? `, footage sped up x${speed.toFixed(1)}` : speed < 0.87 ? `, footage slowed to x${speed.toFixed(2)}` : "";
+  console.log(`  ${shot.id}: ${shot.clip} ${(shot.target - PAD).toFixed(1)} s${note}`);
 }
