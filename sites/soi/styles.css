@@ -343,3 +343,31 @@ dialog.confirm details { margin-bottom: 1rem; font-size: 0.875rem; }
 .sheet-head, .clause-text { transition: background-color 900ms ease-out; }
 .sheet-wrap[data-lit="false"] .sheet-head, .sheet-wrap[data-lit="false"] .clause-text { background-color: rgba(253, 254, 252, 0.72); }
 @media (prefers-reduced-motion: reduce) { .sheet-head, .clause-text { transition-duration: 120ms; } }
+
+/* === The room ==========================================================================
+   The page opens in a dark room: the only bright things are the lamp and the paper.
+   Holding the lamp turns the light on, and it stays on for the visit. "dark" means the
+   lamp has not been held yet; "lit" means it has. Erasing the case turns it off again. */
+html { transition: background-color 900ms ease-out; }
+html[data-room="dark"] { background: #0a101c; }
+.proof, .top, .hero, .limits, .foot { transition: color 900ms ease-out, border-color 900ms ease-out; }
+html[data-room="dark"] .proof, html[data-room="dark"] .top, html[data-room="dark"] .hero,
+html[data-room="dark"] .limits, html[data-room="dark"] .foot {
+  --ink: #eef2f7; --muted: #a9b6cc; --sheet: #101a2c; --table-2: #17223a; --line: #263249; --line-strong: #5a6884;
+  color: var(--ink);
+}
+html[data-room="dark"] .lead { color: #d3dbe8; }
+html[data-room="dark"] .brand-o, html[data-room="dark"] .lamp-ring { box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.14), 0 0 26px 4px rgba(255, 210, 63, 0.45); }
+html[data-room="dark"] .brand-o { border-color: #0a101c; }
+html[data-room="dark"] .lamp-ring { border-color: #0a101c; }
+html[data-room="dark"] .lamp-ring::after { background: #0a101c; }
+/* In the dark the lamp is the brightest thing on the page, and it waits for a hand. */
+html[data-room="dark"] .lamp { border-color: var(--lamp); box-shadow: 0 0 0 1px rgba(255, 210, 63, 0.3), 0 0 56px 4px rgba(255, 210, 63, 0.22); }
+html[data-room="dark"] .lamp[data-holding] .lamp-label { color: #0a101c; }
+html[data-room="dark"] .table { box-shadow: 0 0 0 1px #1c2740; }
+@media (prefers-reduced-motion: no-preference) {
+  html[data-room="dark"] .lamp-ring { animation: waiting 2.6s ease-in-out infinite; }
+}
+@keyframes waiting { 0%, 100% { opacity: 1; } 50% { opacity: 0.62; } }
+@media (prefers-reduced-motion: reduce) { html, .proof, .top, .hero, .limits, .foot { transition-duration: 120ms; } }
+@media print { html[data-room="dark"] { background: #fff; } }

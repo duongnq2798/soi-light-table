@@ -49,6 +49,8 @@ export class Page {
     this.showOriginal = false;
     this.route = { kind: "model", reason: "" };
     if (!this.case.restore()) this.loadSample(SAMPLES[0].id, { silent: true });
+    // The room is dark until the lamp has been held; a restored case with terms was already lit.
+    this.setRoom(this.case.terms ? "lit" : "dark");
     this.case.onChange((what) => this.onCaseChange(what));
   }
 
@@ -62,6 +64,10 @@ export class Page {
 
   static tabStorage() {
     try { return window.sessionStorage; } catch { return null; }
+  }
+
+  setRoom(state) {
+    document.documentElement.dataset.room = state;
   }
 
   t(key, params) {
@@ -128,7 +134,7 @@ export class Page {
   }
 
   onCaseChange(what) {
-    if (what === "erased") { this.resetRun(); this.engine?.consent?.clear(); this.engine?.resetHistory?.(); }
+    if (what === "erased") { this.setRoom("dark"); this.resetRun(); this.engine?.consent?.clear(); this.engine?.resetHistory?.(); }
     if (what === "agency") this.fresh = "agency";
     if (what === "desk") {
       const counts = Object.fromEntries(DESK_KEYS.map((key) => [key, this.case.desks[key].findings.length]));
@@ -179,6 +185,7 @@ export class Page {
     if (this.running) return;
     if (!this.case.clauses.length) { this.setStatus(this.t("lamp_empty")); return; }
     this.running = true;
+    this.setRoom("lit");
     this.resetRun();
     for (const key of ["sending", "receiving", "agency"]) this.case.forget(key);
     this.case.negotiation = null;
