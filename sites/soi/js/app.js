@@ -129,8 +129,16 @@ export class Page {
 
   onCaseChange(what) {
     if (what === "erased") { this.resetRun(); this.engine?.consent?.clear(); this.engine?.resetHistory?.(); }
+    if (what === "agency") this.fresh = "agency";
+    if (what === "desk") {
+      const counts = Object.fromEntries(DESK_KEYS.map((key) => [key, this.case.desks[key].findings.length]));
+      this.fresh = DESK_KEYS.find((key) => counts[key] !== (this.seenCounts?.[key] ?? 0)) || null;
+      this.seenCounts = counts;
+    }
     this.render();
     if (what === "desk" || what === "agency") this.sweep();
+    // Notes that just arrived are marked for one render, so only they get the stamp.
+    this.fresh = null;
   }
 
   // --- the run: one step per turn, each with its own consent ---------------------------
@@ -558,6 +566,9 @@ export class Page {
     );
     if (hasEnglish) head.querySelector("input").checked = this.showOriginal;
     const groups = this.groups();
+    this.freshIndex = 0;
+    const wrap = document.querySelector(".sheet-wrap");
+    if (wrap) wrap.dataset.lit = String(DESK_KEYS.some((key) => this.case.desks[key].state === "applied"));
     const rows = this.case.clauses.map((clause) => {
       const mine = groups.filter((g) => g.clause === clause.id);
       const agency = this.agencyNotes().filter((n) => n.clause === clause.id);
@@ -662,7 +673,8 @@ export class Page {
     const { finding, rule } = group.items[0];
     const site = CONFIG.desks[finding.desk];
     const fx = this.fxLine(finding);
-    return h("aside", { class: "note", "data-verdict": group.verdict },
+    const fresh = this.fresh && finding.desk === this.fresh;
+    return h("aside", { class: fresh ? "note note-fresh" : "note", style: fresh ? `--i:${this.freshIndex++}` : null, "data-verdict": group.verdict },
       h("p", { class: "note-verdict" },
         h("span", { class: `seal seal-${site.seal}`, "aria-hidden": "true" }),
         h("span", { text: this.verdictText(group) })),
@@ -708,7 +720,8 @@ export class Page {
   }
 
   agencyNote({ item }) {
-    return h("aside", { class: "note", "data-verdict": "differs" },
+    const fresh = this.fresh === "agency";
+    return h("aside", { class: fresh ? "note note-fresh" : "note", style: fresh ? `--i:${this.freshIndex++}` : null, "data-verdict": "differs" },
       h("p", { class: "note-verdict" },
         h("span", { class: "seal seal-triangle", "aria-hidden": "true" }),
         h("span", { text: `${this.t("v_differs")}: ${this.t(`subj_${item.subject}`)}` })),
@@ -983,6 +996,25 @@ export class Page {
     }
     document.querySelector("#model-button")?.addEventListener("click", () => this.openConsole());
     this.bindLamp();
+    this.bindTorch();
+  }
+
+  /** The light in the visitor's hand: a soft disc that follows the pointer over the table. */
+  bindTorch() {
+    const table = document.querySelector("#table");
+    const torch = document.querySelector("#torch");
+    if (!table || !torch || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    let frame = 0;
+    let x = 0;
+    let y = 0;
+    table.addEventListener("pointermove", (event) => {
+      const box = table.getBoundingClientRect();
+      x = event.clientX - box.left;
+      y = event.clientY - box.top;
+      table.dataset.torch = "on";
+      if (!frame) frame = requestAnimationFrame(() => { frame = 0; torch.style.transform = `translate3d(${x}px, ${y}px, 0)`; });
+    });
+    table.addEventListener("pointerleave", () => { table.dataset.torch = "off"; });
   }
 }
 

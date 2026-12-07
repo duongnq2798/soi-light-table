@@ -264,3 +264,82 @@ dialog.confirm details { margin-bottom: 1rem; font-size: 0.875rem; }
   a { text-decoration: none; }
   .slip-source::after, .slip-ref a[href^="http"]::after { content: " <" attr(href) ">"; font-family: var(--ledger); font-size: 0.6875rem; overflow-wrap: anywhere; }
 }
+
+/* === The light table made physical =====================================================
+   The table is a dark desk. The sheet lies on it, dim until a rules desk has answered;
+   then the glass under it is lit. A soft light follows the pointer, so looking at a clause
+   is literally holding it to the light. Every effect below is a state of the run:
+   unlit = nothing checked yet, lit = at least one desk's rules were applied. */
+.table {
+  --desk: #0d1524; --desk-2: #16213a; --on-desk: #e9eef5; --on-desk-muted: #a9b6cc;
+  position: relative; isolation: isolate; overflow: clip;
+  background: var(--desk); color: var(--on-desk);
+  margin-inline: calc(var(--gutter) * -1); padding: 1.5rem var(--gutter) 2rem;
+}
+@media (min-width: 52rem) { .table { margin-inline: 0; border-radius: 1.5rem; padding: 2rem; } }
+.table .asked-heading, .table .asked-host, .table .says-text, .table .asked-item[data-lamp="unlit"] .asked-state { color: var(--on-desk-muted); }
+.table .asked-item::before { background: #3d4c69; }
+.table .asked-warn { color: #ffcf70; }
+.table .seal { background: var(--on-desk); }
+.table .seal::before { background: var(--desk); }
+.table .seal-ring::after { background: var(--on-desk); }
+.table [data-lamp="lit"] > .seal::before { background: var(--lamp); }
+.table [data-lamp="lit"] > .seal-ring::after { background: var(--ink); }
+.table [data-lamp="lit"] > .seal { box-shadow: 0 0 0 4px rgba(255, 210, 63, 0.16), 0 0 22px 2px rgba(255, 210, 63, 0.38); }
+.table [data-lamp="waiting"] > .seal::before { background: var(--lamp-soft); }
+.table [data-lamp="off"] > .seal { background: #5a6884; }
+.table [data-lamp="off"] > .seal::after { background: var(--on-desk); }
+.table [data-lamp="working"] > .seal::before { background: var(--lamp); }
+.table .ask-card, .table .note { color: var(--ink); }
+.table .note .seal { background: var(--ink); }
+.table .note .seal::before { background: var(--table-2); }
+.table .btn-small { background: transparent; color: var(--on-desk); border-color: var(--on-desk); }
+.table :focus-visible { outline-color: var(--lamp); }
+.table .ask-card :focus-visible, .table .note :focus-visible, .table .sheet :focus-visible { outline-color: var(--ink); }
+
+/* The glass under the sheet: dark until something was checked, then lit. */
+.sheet-wrap::before {
+  content: ""; position: absolute; z-index: -1; inset: -2.5rem -1.5rem;
+  background: radial-gradient(60% 55% at 35% 40%, rgba(255, 221, 120, 0.42), rgba(255, 221, 120, 0.12) 55%, transparent 75%);
+  opacity: 0; transition: opacity 900ms ease-out; pointer-events: none;
+}
+.sheet-wrap[data-lit="true"]::before { opacity: 1; }
+.sheet { transition: filter 900ms ease-out; }
+.sheet-wrap[data-lit="false"] .sheet { filter: brightness(0.66) saturate(0.85); }
+.sheet-head { border-radius: 0.375rem 0.375rem 0 0; }
+.clause:last-child .clause-text { border-radius: 0 0 0.375rem 0.375rem; }
+.empty { color: var(--ink); }
+
+/* The light in the visitor's hand. */
+.torch {
+  position: absolute; z-index: 3; left: 0; top: 0; width: 44rem; height: 44rem; margin: -22rem 0 0 -22rem;
+  background: radial-gradient(circle, rgba(255, 240, 190, 0.5), rgba(255, 236, 170, 0.2) 32%, rgba(255, 236, 170, 0.06) 52%, transparent 68%);
+  mix-blend-mode: screen; pointer-events: none; opacity: 0; transition: opacity 400ms ease-out; will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) { .table[data-torch="on"] .torch { opacity: 1; } }
+
+/* The beam that passes when a party's answer is applied: brighter, so it reads on the dark desk. */
+.beam { background: linear-gradient(to bottom, transparent, rgba(255, 221, 120, 0.9) 45%, rgba(255, 244, 200, 1) 50%, rgba(255, 221, 120, 0.9) 55%, transparent); mix-blend-mode: screen; height: 26%; left: -2rem; right: -2rem; }
+@keyframes beam { 0% { transform: translateY(-110%); opacity: 0.85; } 100% { transform: translateY(400%); opacity: 0.85; } }
+
+/* What the light shows: each new note arrives like a stamp from the desk that sent it. */
+@media (prefers-reduced-motion: no-preference) {
+  .note-fresh { animation: develop 560ms var(--out) both; animation-delay: calc(var(--i, 0) * 90ms + 420ms); }
+  .note-fresh .note-verdict .seal { animation: stamp 480ms var(--out) both; animation-delay: calc(var(--i, 0) * 90ms + 520ms); }
+  .clause-fresh mark { animation: lightup 700ms ease-out both; animation-delay: calc(var(--i, 0) * 90ms + 300ms); }
+}
+@keyframes develop { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes stamp { 0% { opacity: 0; transform: scale(2.2) rotate(-14deg); } 70% { opacity: 1; transform: scale(0.92) rotate(2deg); } 100% { opacity: 1; transform: none; } }
+@keyframes lightup { from { opacity: 0.15; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .torch { display: none; } .sheet, .sheet-wrap::before { transition-duration: 120ms; } }
+@media print { .torch { display: none; } }
+/* Paper keeps its own ink, whatever the desk around it. */
+.table .sheet { color: var(--ink); }
+.table .sheet .sheet-fiction, .table .sheet .sheet-redaction, .table .sheet .clause-id { color: var(--muted); }
+/* The light comes from under the glass: it brightens the desk and the paper, never the ink.
+   Unlit paper lets the dark desk show through; the pointer's light shows through it too. */
+.torch { z-index: -1; mix-blend-mode: normal; background: radial-gradient(circle, rgba(255, 238, 180, 0.85), rgba(255, 228, 150, 0.4) 30%, rgba(255, 221, 120, 0.12) 52%, transparent 68%); }
+.sheet-wrap[data-lit="false"] .sheet { filter: none; }
+.sheet-head, .clause-text { transition: background-color 900ms ease-out; }
+.sheet-wrap[data-lit="false"] .sheet-head, .sheet-wrap[data-lit="false"] .clause-text { background-color: rgba(253, 254, 252, 0.72); }
+@media (prefers-reduced-motion: reduce) { .sheet-head, .clause-text { transition-duration: 120ms; } }
