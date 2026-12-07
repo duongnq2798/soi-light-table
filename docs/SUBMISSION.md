@@ -238,7 +238,7 @@ tested, answer that the project does not use Otari.
 
 ## Screenshots to attach
 
-Six are in `docs/screenshots/` (desktop English: first screen, marked contract, slip; phone Vietnamese: first screen, marked contract, slip). Still to capture by the entrant: (1) the first screen on a phone in Vietnamese; (2) a consent card showing the exact
+Six are in `docs/media/` (desktop English: first screen, marked contract, slip; phone Vietnamese: first screen, marked contract, slip). Still to capture by the entrant: (1) the first screen on a phone in Vietnamese; (2) a consent card showing the exact
 request; (3) the marked contract with margin notes on desktop; (4) the "Before you sign"
 slip; (5) a rules desk page.
 

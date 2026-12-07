@@ -24,6 +24,32 @@ function clipFor(id) {
 const seconds = (name) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path(name)]).toString().trim());
 const FONT = "C\\:/Windows/Fonts/segoeui.ttf";
 const BAR = 48;
+const BOLD = "C\\:/Windows/Fonts/seguisb.ttf";
+
+// What each shot is showing, as a caption along the bottom.
+const CAPTIONS = {
+  "02-soi": "Names and document numbers are replaced before any model reads the text",
+  "03-lamp": "Hold the lamp. An agent in this browser reads the contract",
+  "04-desk-vn": "Consent card. The exact request, before any contact with another site",
+  "05-desk-jp": "A second rules desk, on another origin",
+  "06-agency": "The agency assistant, checked against the written contract",
+  "07-notes": "Code compares each term with the words of the rule",
+  "08-slip": "Questions to ask before signing, in Vietnamese",
+  "09-negotiate": "One proposal. Code, not a model, settles each point",
+};
+// Push in on the detail that matters: {from: fraction of the shot, fx, fy: where to look (0..1)}.
+const ZOOMS = {
+  "04-desk-vn": { from: 0.3, fx: 0.0, fy: 0.85 },
+  "07-notes": { from: 0.15, fx: 1.0, fy: 0.45 },
+};
+const ZOOM = 0.42; // how far to push in
+// Title cards over the footage: {shot, file, from, to} as fractions of that shot.
+const CARDS = [
+  { shot: "01-problem", file: "cards/stat-workers.png", from: 0, to: 0.36 },
+  { shot: "01-problem", file: "cards/stat-fees.png", from: 0.36, to: 0.74 },
+  { shot: "10-measured", file: "cards/measured.png", from: 0.42, to: 0.97 },
+  { shot: "11-desk-kit", file: "cards/end.png", from: 0.6, to: 1 },
+];
 
 // 1. The frames as one video with their real timing.
 const lines = [];
@@ -52,7 +78,15 @@ timeline.shots.forEach((shot, i) => {
   const address = shot.id.startsWith("11") ? timeline.desk : timeline.site;
   const speed = actual / target;
   let chain = `[0:v]trim=start=${shot.from.toFixed(3)}:end=${shot.to.toFixed(3)},setpts=(PTS-STARTPTS)*${factor.toFixed(5)},fps=30,trim=duration=${target.toFixed(3)},setpts=PTS-STARTPTS,`
-    + `pad=1920:1080:0:${BAR}:color=0x16223b,drawtext=fontfile='${FONT}':text='${esc(address)}':x=28:y=12:fontsize=22:fontcolor=0xe6edea`;
+    + (ZOOMS[shot.id] ? (() => {
+      // zoompan counts output frames (30 a second): push in over 0.9 s, then hold.
+      const z = ZOOMS[shot.id];
+      const ramp = `min(max((on/30-${(z.from * target).toFixed(2)})/0.9\,0)\,1)`;
+      return `zoompan=z='1+${ZOOM}*${ramp}':x='(iw-iw/zoom)*${z.fx}':y='(ih-ih/zoom)*${z.fy}':d=1:s=1920x1032:fps=30,`;
+    })() : "")
+    + `pad=1920:1080:0:${BAR}:color=0x16223b,drawtext=fontfile='${FONT}':text='${esc(address)}':x=28:y=12:fontsize=22:fontcolor=0xe6edea`
+    + (CAPTIONS[shot.id] ? `,drawtext=fontfile='${BOLD}':text='${esc(CAPTIONS[shot.id])}':x=44:y=h-92:fontsize=32:fontcolor=0xffffff:box=1:boxcolor=0x0a101c@0.86:boxborderw=18` : "");
+  shot.at = at;
   if (speed > 1.15) chain += `,drawtext=fontfile='${FONT}':text='${esc(`waiting for the other site, sped up x${speed.toFixed(1)}`)}':x=w-tw-28:y=12:fontsize=22:fontcolor=0xffd23f`;
   video.push(`${chain}[v${i}]`);
   inputs.push("-i", path(clip));
@@ -63,9 +97,22 @@ timeline.shots.forEach((shot, i) => {
 const total = at;
 inputs.push("-i", path("music.mp3"));
 const music = timeline.shots.length + 1;
+// Cards fade in and out over the joined footage.
+const cardFilters = [];
+CARDS.forEach((card, k) => {
+  const shot = timeline.shots.find((s) => s.id === card.shot);
+  const a = shot.at + card.from * shot.target;
+  const b = shot.at + card.to * shot.target;
+  inputs.push("-loop", "1", "-t", total.toFixed(2), "-i", path(card.file));
+  const input = music + 1 + k;
+  const last = k === CARDS.length - 1;
+  cardFilters.push(`[${input}:v]format=rgba,fade=t=in:st=${a.toFixed(2)}:d=0.35:alpha=1,fade=t=out:st=${(b - 0.35).toFixed(2)}:d=0.35:alpha=1[card${k}]`);
+  cardFilters.push(`[vc${k}][card${k}]overlay=enable='between(t\,${a.toFixed(2)}\,${b.toFixed(2)})'${last ? "[v]" : `[vc${k + 1}]`}`);
+});
 const filter = [
   ...video,
-  `${timeline.shots.map((_, i) => `[v${i}]`).join("")}concat=n=${timeline.shots.length}:v=1:a=0[v]`,
+  `${timeline.shots.map((_, i) => `[v${i}]`).join("")}concat=n=${timeline.shots.length}:v=1:a=0[vc0]`,
+  ...cardFilters,
   ...audio,
   `[${music}:a]atrim=duration=${total.toFixed(3)},volume=0.11,afade=t=in:d=1.5,afade=t=out:st=${(total - 2.5).toFixed(3)}:d=2.5[m]`,
   `${timeline.shots.map((_, i) => `[a${i}]`).join("")}[m]amix=inputs=${timeline.shots.length + 1}:normalize=0:duration=longest,atrim=duration=${total.toFixed(3)}[a]`,

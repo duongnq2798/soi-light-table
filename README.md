@@ -1,166 +1,197 @@
+<div align="center">
+
 # Soi
 
-Soi (Vietnamese: to hold something up to the light) is an open agentic website for a
-worker who is about to sign a contract to work abroad. The worker puts the contract on
-the page. An agent network that runs in the worker's own browser reads the terms, asks
-independent "rules desks" on other websites what Vietnam and Japan publish about fees,
-deposits, passports, penalties, hours and overtime, and marks every clause that differs.
-It can also ask the recruitment agency's own assistant what it charges and compare that
-answer with the written contract. The agency's site never sees the question: under the
-Open Agentic Web spec, a partner's agents run in the caller's browser.
+### Hold a work-abroad contract up to the light
 
-Built for the Cognizant Open Agentic Web Challenge (Devpost, deadline 11 January 2027).
+*Soi* (Vietnamese): to hold something up to the light and look at it closely.
 
-## Live sites
+[![Live site](https://img.shields.io/badge/live-soi--light--table.pages.dev-ffd23f?labelColor=0a101c)](https://soi-light-table.pages.dev)
+[![Open Agentic Web](https://img.shields.io/badge/spec-Open%20Agentic%20Web%20MVP%200.3-16223b)](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
+[![Tests](https://img.shields.io/badge/unit%20tests-44%20passing-0b6b58)](tests)
+[![Licence](https://img.shields.io/badge/licence-Apache--2.0-16223b)](LICENSE)
 
-| Site | URL | Role |
-| --- | --- | --- |
-| Soi | https://soi-light-table.pages.dev | The contract light table (main entry) |
-| Sending-side rules desk: Vietnam (unofficial) | https://sending-rules-vn.pages.dev | 8 quoted rules on what a worker may be charged |
-| Receiving-side rules desk: Japan (unofficial) | https://receiving-rules-jp.pages.dev | 12 quoted rules on penalties, passports, savings, hours, overtime |
-| Bến Mới Manpower (fictional) | https://ben-moi-manpower-demo.pages.dev | The counterparty in the sample contract |
+<a href="https://soi-light-table.pages.dev"><img src="docs/media/hold-the-lamp.gif" alt="Holding the lamp: the dark room lights up and an agent starts reading the contract" width="760"></a>
 
-Network URLs: `https://soi-light-table.pages.dev/soi`,
-`https://sending-rules-vn.pages.dev/sending_rules_vn`,
-`https://receiving-rules-jp.pages.dev/receiving_rules_jp`,
-`https://ben-moi-manpower-demo.pages.dev/ben_moi_manpower`.
+**[Open the live site](https://soi-light-table.pages.dev)** · [Desk Kit](kit/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Test report](docs/TEST_REPORT.md)
 
-## Try it in 60 seconds
+</div>
 
-1. Open https://soi-light-table.pages.dev. A fictional sample contract is already on the table.
-2. Press and hold the lamp button ("Hold to light") for a moment. On a keyboard, press Enter.
-3. Three cards appear, one at a time. Each shows the exact text that will be sent to
-   another site. Press "Ask" on each.
-4. Read the marked clauses and the "Before you sign" slip at the bottom.
+An entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). Built by one developer in Vietnam.
 
-No AI key is needed. The default mode is a scripted demo, labelled "Scripted demo, no AI":
-a rule-based stand-in answers in place of a model, inside the page. Every tool call,
-consent card, cross-site fetch and comparison is real. To read your own contract, add an
-AI provider key under "AI model".
+---
 
-## How it uses the Open Agentic Web spec
+## The problem
 
-- Each of the four sites publishes `agent-manifest.json`, a resolved `*.network.json`,
-  `links.json` and an action bridge, served with CORS.
-- Soi's network has two agents: `soi_guide` (front agent) and `term_reader` (specialist).
-- Soi loads three peer networks by URL from three other origins. Each contact is preceded
-  by a consent card that names the origin and shows the full request. `peer_policy` is
-  closed; only origins in `allowed_peers` can be called.
-- Site actions with effect classes: `get_case` (read), `record_terms`,
-  `apply_desk_rules`, `record_agency_answer` (write), `erase_case` (irreversible, asks first).
-- Each desk shares one read, `find_rules`, through its action bridge with every site.
-- Pluggable inference: a keyless default router (in-page scripted demo) and BYOK through
-  any OpenAI-compatible provider. The visitor's key never goes to a peer.
-- The reference runtime from the agentify-website skill is used unchanged.
-- Fail closed: a desk that is declined, unreachable or cites an unpublished rule id is
-  shown as not checked, never as passed.
+<img src="docs/media/08-research-card.jpg" alt="605,906 Vietnamese workers in Japan, the largest group of foreign workers there" width="100%">
+
+Vietnamese workers are the largest group of foreign workers in Japan: **605,906 people, 23.6% of all** (Ministry of Health, Labour and Welfare of Japan, as of October 2025).
+
+Before they leave, many pay far more than the published rules allow. In the Immigration Services Agency of Japan's survey (published July 2022), Vietnamese technical interns had paid **688,143 yen on average** to a sending organisation or broker, and carried **674,480 yen of debt** on average.
+
+The rules that would protect them are public, but they sit in two countries' law, in two languages, and the contract arrives from the one party with a reason not to explain them. A worker who asks the agency "is this fee allowed?" is asking the wrong person.
+
+Sources and confidence labels for every figure and legal quote are in [docs/RESEARCH.md](docs/RESEARCH.md).
+
+## What Soi does
+
+A worker puts a contract on the table: a sample, pasted text, or photos of the paper. Then they hold the lamp.
+
+| | |
+|---|---|
+| <img src="docs/media/01-dark-room.jpg" alt="The first screen: a dark room, a glowing lamp"> | **1. The page opens in a dark room.** The only bright thing is the lamp. Holding it turns the light on and starts the run. |
+| <img src="docs/media/02-sheet-under-light.jpg" alt="The contract on the dark desk, lit by the pointer"> | **2. An agent in the worker's own browser reads the terms.** Names, document numbers, phone numbers and birth dates are replaced with tags before any model sees the text. The page refuses any number that is not written in the clause the model cites. |
+| <img src="docs/media/03-consent-card.jpg" alt="A consent card showing the exact request"> | **3. It asks independent rules desks on other websites,** one for Vietnam and one for Japan. Before each contact, a card shows the address and the exact words that will be sent. Nothing leaves before the worker says yes. |
+| <img src="docs/media/04-marked-contract.jpg" alt="Clauses marked with margin notes"> | **4. Code, not the model, compares.** Each term is checked against a rule quoted word for word from a public source. Notes appear beside the clause, with the numbers, the rule's own words and a link. |
+| <img src="docs/media/05-slip-vietnamese.jpg" alt="The Before you sign slip in Vietnamese"> | **5. The worker gets a page of questions to ask before signing,** in Vietnamese or English, ready to print. |
+| <img src="docs/media/06-negotiation.jpg" alt="Negotiation outcome: 7 changes agreed, 2 still open"> | **6. The worker can ask the agency to change the contract.** One proposal goes to the agency's own assistant; the agency's code answers each point; an arbiter in code settles it. The worker's private limit is never sent. |
+
+It also cross-checks the agency: Soi asks the agency's own assistant what a worker pays, and shows where its answer differs from what it wrote in the contract.
+
+## Why this needs an open agentic web
+
+Three things here cannot be done by an ordinary website, and each comes straight from the specification.
+
+- **The other side's agent runs in your browser.** When Soi loads a rules desk's network, or the agency's, that network runs in the worker's tab on the worker's model. The site it came from serves static files and does not see the question. A worker can cross-examine an agency's public agent without the agency learning they checked.
+- **Expertise travels to the data.** The contract never goes to a desk. The desk's published agent and rules come to the contract.
+- **Anyone can publish a desk.** A union, an NGO or a ministry can publish its rules as a static site with [Desk Kit](kit/README.md), and any agentic website can call it. There is no registry to join and no API to negotiate.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant W as Worker's browser (Soi)
+    participant V as Rules desk: Vietnam
+    participant J as Rules desk: Japan
+    participant A as Agency site
+    Note over W: Contract is redacted in the page
+    W->>W: term_reader agent reads terms, page checks every number
+    W-->>W: Consent card (exact request)
+    W->>V: fetch public network + rules (static files)
+    Note over W,V: Desk's agent runs in the worker's browser
+    W->>W: code applies only rule ids the desk really publishes
+    W-->>W: Consent card
+    W->>J: fetch public network + rules
+    W->>W: code compares, marks the contract
+    W-->>W: Consent card
+    W->>A: agency's agent runs in the worker's browser
+    W->>W: code compares its answer with the written contract
+    W->>A: proposal line (commitment to a private limit, not the limit)
+    A->>W: positions, decided by the agency's code
+    W->>W: arbiter settles each point
+```
+
+Four independent origins, all static:
+
+| Origin | What it is | Network |
+|---|---|---|
+| [soi-light-table.pages.dev](https://soi-light-table.pages.dev) | The light table | `soi` (agents: `soi_guide`, `term_reader`) |
+| [sending-rules-vn.pages.dev](https://sending-rules-vn.pages.dev) | Rules desk for Vietnam, 8 rules, unofficial | `sending_rules_vn` |
+| [receiving-rules-jp.pages.dev](https://receiving-rules-jp.pages.dev) | Rules desk for Japan, 12 rules, unofficial | `receiving_rules_jp` |
+| [ben-moi-manpower-demo.pages.dev](https://ben-moi-manpower-demo.pages.dev) | A fictional agency, the counterparty in the sample | `ben_moi_manpower` |
+
+<img src="docs/media/07-rules-desk.jpg" alt="A rules desk page: each rule with the source's own words and a link" width="100%">
+
+### What the model does, and what code does
+
+| Step | Model | Code |
+|---|---|---|
+| Reading the contract | Finds the terms and cites the clause | Refuses any number not written in that clause, including amounts written in Vietnamese words |
+| Asking a desk | Carries the request and the rule ids | Fetches the desk's published rules, rejects any id the desk does not publish |
+| Comparing | Nothing | Arithmetic and lookups in [`checks.js`](sites/soi/js/checks.js) |
+| Negotiating | Carries two lines between the sites | [`arbiter.js`](sites/soi/js/arbiter.js) settles every point |
+
+### How it uses the specification
+
+- **Portable networks.** Four data-only network files, built and checked with the organisers' `build_network.mjs`. The runtime is the agentify-website skill's copy, byte for byte.
+- **Site actions with effects.** Six actions on Soi: one `read`, four `write`, one `irreversible` (erase), which asks for confirmation.
+- **Peer loading with consent.** A closed peer policy, three allowed origins, and a consent card drawn by the page that shows the whole request.
+- **Bridge reads.** Each desk shares `find_rules` with every site; the agency shares its advertised terms and its positions.
+- **Pluggable inference.** With no key, the default router is the site's free reader (a real model behind a small proxy with a daily allowance). With a key, the page talks straight to the visitor's provider.
+- **Fail closed.** An unreachable desk, a declined card, a request that still carries a private detail, an invented rule id: each stops that step and is shown as such.
+
+Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/COMPLIANCE_MATRIX.md](docs/COMPLIANCE_MATRIX.md).
+
+## Try it
+
+**In the browser, no key, about a minute:**
+
+1. Open <https://soi-light-table.pages.dev>.
+2. Press and hold the lamp (or focus it and press Enter).
+3. Read each card and press **Ask**. There are three.
+4. Scroll the marked contract, then the **Before you sign** slip.
+5. On the slip, press **Send the proposal** to see the negotiation.
+
+**Your own contract:** press **Paste your own**. Paste text, or choose photos or a PDF and press **Read the pages into text**, then check the text against your paper. A photo cannot have names removed before it is read; the dialog says so.
+
+**Your own model:** press **AI model**, add a key for any OpenAI-compatible provider that accepts browser calls, and save. The page then talks to your provider directly.
+
+## Run it locally
+
+Needs Node.js 22 or newer. No install step and no dependencies.
+
+```shell
+git clone https://github.com/duongnq2798/soi-light-table.git
+cd soi-light-table
+node tools/build.mjs local     # builds the four sites into dist/local, with the official checks
+node tools/serve.mjs           # serves them on four local origins
+```
+
+Open <http://127.0.0.1:8080/>. Locally the default router is a scripted stand-in (no AI, no network), so the two samples run offline; everything else is the real runtime.
+
+```shell
+node --test "tests/*.test.mjs"            # 44 unit tests
+node tools/build.mjs prod --check          # official build_network.mjs --check on all four networks
+node tools/eval-reader.mjs --hard          # real-model reading evaluation (needs ANTHROPIC_API_KEY in .env)
+node tools/eval-flow.mjs                   # real-model evaluation of the desk, agency and negotiation steps
+```
 
 ## Repository layout
 
 ```text
-sites/soi/        The main site: page, case logic, checks, redaction, scripted demo, network
-sites/agency/     The fictional agency site
-desks/            Definitions of the two rules desks (JSON, every rule quoted with its source)
-kit/              Desk Kit: turns a desk definition into an open agentic website
-tools/            build.mjs (builds all sites per deployment), serve.mjs (local, honours _headers)
-tests/            Unit tests (node --test)
-vendor/           The agentify-website skill, vendored unchanged
-deploy/           origins.json: the origins for local and prod
-docs/             Research, strategy, architecture, compliance, security, tests, submission
+sites/soi/          the light table: page, agents, actions, checks, arbiter
+sites/agency/       the fictional agency (counterparty)
+desks/              the two desk definitions: rules quoted from public sources
+kit/                Desk Kit: turns a desk definition into a callable agentic website
+workers/soi-reader/ the site's free reader: a small proxy with a daily allowance
+vendor/             the organisers' agentify-website skill and runtime, unchanged
+tools/              build, local server, evaluations, video tooling
+tests/              unit tests and the hard contract corpus
+docs/               research, architecture, security, compliance, test report
 ```
 
-## Run locally
+## What was measured
 
-Node.js 22 or newer. No dependencies to install.
+| What | Result |
+|---|---|
+| Official `build_network.mjs --check` | Passes for all four networks (one optional warning: no CRUSE block) |
+| Official `check_partner.mjs` on the live network URLs | OK for all four |
+| Unit tests | 44 of 44 |
+| Real model in the browser, live sites, no key | Full run correct: 7 + 12 rules applied, 12 points on the slip, 21 model calls, 72.5 s |
+| Reading, two Claude models, nine test contracts | 62 of 62 facts each, after two defects the evaluation found were fixed |
+| Desk, agency and negotiation steps, two Claude models | All protocol checks pass; no private detail in any outgoing request |
+| Photos and PDF | Three clean, generated pages copied out correctly |
+
+Every row, with how it was run and what was not tested, is in [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+
+## Shared with the community: Desk Kit
+
+[Desk Kit](kit/README.md) turns one JSON file of sourced rules into a conforming agentic website: a page for people, the rules as data with CORS, a one-agent network, and a bridge read any site can call. Both desks in this project are generated by it.
 
 ```shell
-node tools/build.mjs local
-node tools/serve.mjs
+node kit/create-desk.mjs my-desk.json --out out/my-desk
 ```
-
-Open http://127.0.0.1:8080/. The desks and the agency are served on
-`http://localhost:8081`, `http://[::1]:8083` and `http://127.0.0.1:8084`.
-
-Tests:
-
-```shell
-node --test "tests/*.test.mjs"
-```
-
-Add `--check` to the build to re-run the official `build_network.mjs --check` on each site.
-
-## Community contribution: Desk Kit
-
-[Desk Kit](kit/README.md) turns a JSON file of sourced rules into a complete open agentic
-website that other sites' agents can call. Both rules desks here were generated by it.
-Anyone who can quote a public rule (an NGO, a union, a ministry, a school) can publish a
-desk without writing agent code.
 
 ## Limits
 
-- Soi is not legal advice. It compares numbers and listed practices with rules that two
-  unofficial, community-maintained desks quote from public sources.
-- The Vietnamese legal texts were read in full on a commercial legal database, not on the
-  government gazette. Each rule carries its check status.
-- With a real model, the model can misread or skip a clause. The page refuses any number
-  that is not written in the cited clause, but cannot catch an omission.
-- The keyless demo is not an AI. It can only use the prepared reading of the two samples.
-- The BYOK path was not exercised with a real key during development. See
-  [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
-- The agency and both sample contracts are fictional.
+- **Not legal advice.** Soi compares terms with rules that two unofficial, community-run desks quote from public sources. It never says a contract is legal or illegal.
+- **The desks are unofficial.** Vietnamese legal texts were read in full on a commercial legal database, not on the official gazette. Each rule shows how it was checked.
+- **The agency is fictional and static,** so its "lowest amount" in the negotiation is readable in its source, and the arbiter runs on the worker's page, not on neutral ground. The result is a record of positions, not a contract.
+- **The evaluation contracts were written by the builder.** 62 of 62 means no known error remains, not real-world accuracy. No real paper contract has been tested yet.
+- **A model can skip a clause.** The page catches invented numbers, not omissions. The worker should read the marked clauses.
+- **One corridor.** Vietnam to Japan, technical intern training and specified skilled worker.
 
-## Documents
+## Licence and credits
 
-[Research](docs/RESEARCH.md) · [Competitive analysis](docs/COMPETITIVE_ANALYSIS.md) ·
-[Idea selection](docs/IDEA_SELECTION.md) · [Product strategy](docs/PRODUCT_STRATEGY.md) ·
-[Architecture](docs/ARCHITECTURE.md) · [Security](docs/SECURITY.md) ·
-[Compliance matrix](docs/COMPLIANCE_MATRIX.md) · [Test report](docs/TEST_REPORT.md) ·
-[Deployment](docs/DEPLOYMENT.md) · [Submission text](docs/SUBMISSION.md) ·
-[Demo script](docs/DEMO_SCRIPT.md)
-
-## Licence
-
-Apache-2.0 (see [LICENSE](LICENSE) and [NOTICE](NOTICE)). The browser runtime in
-`vendor/agentify-website/runtime` is the agentify-website skill's copy of nsdeploy
-(Apache-2.0), unchanged; the upstream commit is in `vendor/agentify-website/UPSTREAM_COMMIT`.
-Fonts (Bricolage Grotesque, Be Vietnam Pro, Xanh Mono) are under the SIL Open Font License 1.1.
-
-## Asking the agency to change the contract (arbiter)
-
-After the comparison, the slip offers one more step: send the agency one proposal built
-from the findings ("remove the brokerage fee", "service charge at most the published
-ceiling"). The agency's own code answers each point, and `sites/soi/js/arbiter.js`, which
-is plain code, settles it. No model decides anything.
-
-- The worker's private limit is never sent. The proposal carries a SHA-256 commitment to
-  it, and the slip later shows the limit and nonce so the agency can check it was not
-  changed after its answer.
-- An amount settles only if the agency's lowest is at or under the worker's limit, at the
-  midpoint. Nothing is ever agreed above a published ceiling, whatever the limit says.
-- A point the agency refuses stays open, and the slip says not to sign while one is.
-- Limits, stated plainly: the agency site is fictional and static, so its "lowest amount"
-  is readable in `sites/agency/js/positions.js`; the arbiter runs on the worker's page, not
-  on neutral ground; the result is a record of positions, not a contract.
-
-The amount rule follows the deterministic arbiter described by the Cognizant AI Lab,
-applied per contract term rather than to a single price. Tests: `tests/arbiter.test.mjs`.
-
-## The site's free reader (no key needed)
-
-With no key, a real model (`claude-haiku-5-5`) reads the contract through a small proxy,
-`workers/soi-reader` (a Cloudflare Worker), which is the default router in
-`agent-manifest.json` (spec section 4, "Default inference"). The proxy holds the site's
-provider key as a secret, serves only Soi's own origin, fixes the model and the reply
-length, and enforces a daily allowance per visitor address and in total. It stores two
-daily counters and nothing else. When it refuses or cannot be reached, the two samples
-run as the scripted demo and the page says so. With your own key, the page talks to your
-provider directly and the proxy is not used.
-
-## Photos and PDFs
-
-In "Paste your own", a worker can choose up to six photos or a PDF of the contract.
-The page shrinks photos in the browser, the site's reader copies the pages out as text
-(`/v1/transcribe` in `workers/soi-reader`), and the text appears in the box for the
-worker to check against the paper before it goes on the table. Two things are stated in
-the dialog: a photo cannot have names removed before it is read, and a model copying out
-a page can misread a digit, so every number should be checked.
+Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). The browser runtime in `vendor/agentify-website` is the Open Agentic Web project's copy of nsdeploy, Apache-2.0, unchanged (commit in `UPSTREAM_COMMIT`). Typefaces: Bricolage Grotesque, Be Vietnam Pro and Xanh Mono, under the SIL Open Font License.
