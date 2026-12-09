@@ -134,7 +134,7 @@ export class Page {
   }
 
   onCaseChange(what) {
-    if (what === "erased") { this.setRoom("dark"); this.resetRun(); this.engine?.consent?.clear(); this.engine?.resetHistory?.(); }
+    if (what === "erased") { this.setRoom("dark"); this.resetRun(); this.engine?.consent?.clear(); this.engine?.resetHistory?.(); this.setStatus(this.t("status_erased")); }
     if (what === "agency") this.fresh = "agency";
     if (what === "desk") {
       const counts = Object.fromEntries(DESK_KEYS.map((key) => [key, this.case.desks[key].findings.length]));
@@ -142,6 +142,8 @@ export class Page {
       this.seenCounts = counts;
     }
     this.render();
+    // The button that opened the erase dialog is gone, so give the keyboard a place to land.
+    if (what === "erased") document.querySelector("#sheet .empty h2")?.focus();
     if (what === "desk" || what === "agency") this.sweep();
     // Notes that just arrived are marked for one render, so only they get the stamp.
     this.fresh = null;
@@ -554,7 +556,7 @@ export class Page {
     if (!this.case.clauses.length) {
       sheet.replaceChildren(h("div", { class: "empty" },
         h("span", { class: "seal seal-ring", "aria-hidden": "true" }),
-        h("h2", { text: this.t("sheet_empty_title") }),
+        h("h2", { tabindex: "-1", text: this.t("sheet_empty_title") }),
         h("p", { text: this.t("sheet_empty_text") }),
         h("button", { class: "btn btn-primary", type: "button", text: SAMPLES[0].label[this.lang], onclick: () => this.loadSample(SAMPLES[0].id) })));
       return;

@@ -225,11 +225,9 @@ Result files: `docs/reader-eval.json`, `docs/reader-eval-hard.json`,
   Anthropic's API. Hosted Otari, the configured BYOK router, was not exercised.
 - Contracts not written by the builder, and real contracts.
 - More than one run per model and case.
-- The erase dialog clicked through in a browser.
-- The consent choice "don't stop me again" clicked in a browser ("Don't ask" was: see
-  "Runtime update" below).
 - Print output of the slip.
-- Keyboard-only use from start to finish, a screen reader, reduced-motion mode.
+- A screen reader. Reduced-motion mode in a browser (checked in the stylesheet only; see
+  "Keyboard, consent choices and erase" below).
 - Lighthouse, axe, web vitals, frame rate. Not measured.
 - Firefox and Safari.
 - The runtime's own cycle, depth and budget limits.
@@ -287,4 +285,18 @@ hand.
 | Live, official `check_partner.mjs` | OK for all four, no warnings (before the rewrite: one warning each about the bridge redirect) |
 | Live, site's reader, problem sample, after the rewrite | Card 1 at 27 s (reading: 7 reader calls), slip at 91 s with 12 points; the three bridges loaded at their `.html` paths; no console errors |
 | Live, negotiation (before the rewrite, same runtime) | "7 changes agreed, 2 still open" |
+
+## Keyboard, consent choices and erase (9 December 2026)
+
+Local build, scripted router, the Claude desktop app's built-in Chromium pane. Keys were
+real key events (Enter, Tab, Escape); a few steps used `element.focus()` to start.
+
+| What | Result |
+| --- | --- |
+| Whole run by keyboard: focus the lamp, Enter; on each card Tab to a button, Enter | Each new consent card takes focus on its heading; the run ends with focus on "Before you sign" |
+| "Ask, and don't stop me again for this site" on the Vietnam desk, then hold the lamp again | Second run asks the Vietnam desk with no card; the Japan desk still shows its card |
+| Erase dialog: open, Escape | Dialog is modal and takes focus; Escape closes it, nothing is removed, focus returns to the button |
+| Erase dialog: confirm "Erase everything" (English and Vietnamese) | Clauses and findings removed; `sessionStorage` keeps only an empty case (no contract text) |
+| Defects found and fixed | After erasing, focus fell to the page body and the status still said "Held to the light at …". Now focus goes to "Nothing on the table yet" and the status says the contract was erased |
+| Reduced motion | Not emulated (the pane cannot). In `styles.css` every animation sits under `prefers-reduced-motion: no-preference`; under `reduce` the colour fades drop to 120 ms and the torch is hidden. The lamp's hold fill still moves, as the progress of the hold |
 
