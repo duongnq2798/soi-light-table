@@ -21,19 +21,24 @@ Your agent checks a work-abroad contract against published rules from independen
 
 ## Which model a judge needs
 
-None to try it. Open the site, hold the lamp, approve three cards. The default mode is a
-scripted demo, labelled "Scripted demo, no AI": a rule-based stand-in answers in place of
-a model, inside the page. Every tool call, consent card, cross-site fetch and comparison
-is real, including the step that asks the agency to change the contract. To read your
-own contract, add a key under "AI model": any OpenAI-compatible provider that allows
-browser calls, with a model that makes tool calls.
+None to try it. Open the site, hold the lamp, approve three cards. With no key, a real
+model (`claude-haiku-5-5`) reads the contract through the site's own reader, a small
+proxy this site pays for within a daily allowance (`workers/soi-reader`). The page says
+so under the lamp. The contract goes to it with names and numbers replaced by tags, and
+the page checks every number against the clause it cites. When the allowance is used up
+or the reader is unavailable, the two samples replay a prepared reading instead and the
+page says "Scripted demo, no AI". Every tool call, consent card, cross-site fetch and
+comparison is real either way, including the step that asks the agency to change the
+contract. To use your own model, add a key under "AI model": any OpenAI-compatible
+provider that allows browser calls, with a model that makes tool calls.
 
-Two models were measured with a real key: `claude-haiku-5-5` and `claude-sonnet-5-5`,
-through Anthropic's API. Both read 9 fictional contracts with 62 of 62 facts correct and
-passed every check of the flow evaluation (figures under "The four judging criteria" and
-in [TEST_REPORT.md](TEST_REPORT.md)). That measurement was made with the evaluation
-scripts in `tools/`, which use the runtime's own model client. It was not made in the
-browser: the in-browser flow on the live site with a real key has not been run by anyone.
+A full run on the live sites through the site's reader took 72.5 s on 6 December and
+91 s on 9 December (to the slip). Two models were also measured with the evaluation
+scripts in `tools/`, through Anthropic's API: `claude-haiku-5-5` and `claude-sonnet-5-5`
+both read 9 fictional contracts with 62 of 62 facts correct and passed every check of the
+flow evaluation (figures under "The four judging criteria" and in
+[TEST_REPORT.md](TEST_REPORT.md)). Not run: the in-browser flow with a visitor's own key
+(BYOK).
 
 ## Inspiration
 
@@ -162,7 +167,7 @@ the consent card shows the exact line before it goes.
 
 - Hard contracts written by someone else, so the reading is measured independently.
 - A neutral origin for the arbiter, instead of the worker's own page.
-- A run in the browser on the live site with a real key.
+- A run in the browser on the live site with a visitor's own key (BYOK).
 - Desks for more corridors and for fair-recruitment principles.
 - Let a worker add a desk by URL.
 - Invite organisations that hold the rules to publish their own desks.
@@ -195,9 +200,13 @@ published instructions and tools and the runtime's own model client:
   `claude-sonnet-5-5` 9/9 and 5/5 checks. 0 rule ids rejected, 0 outgoing requests that
   contained a private detail.
 
+In the browser on the live sites, with the site's reader (`claude-haiku-5-5`) and no
+key: the full run on the problem sample gave the same 12 points as the scripts, and the
+negotiation ended "7 changes agreed, 2 still open".
+
 Limits: the contracts were written by the builder and the product was fixed until they
-passed; one run per model and case; the flow evaluation stands in for the browser. The
-in-browser flow on the live site with a real key has not been run; the docs say so.
+passed; one run per model and case. The in-browser flow with a visitor's own key (BYOK)
+has not been run; the docs say so.
 
 **Design.** One picture carried through the product: a sheet on a light table. One
 action with a ritual: hold the lamp. The agents mark the contract; the chat is in a
@@ -230,11 +239,22 @@ built and checked with the official script. Documentation in `kit/README.md`.
 
 TODO for the entrant. Hosted Otari is the configured bring-your-own-key router
 (`byok_router`), but it was not exercised with a real key during development. The
-provider exercised with a real key was Anthropic's API, not Otari, and only through the
-evaluation scripts. Before
+provider exercised with a real key was Anthropic's API, not Otari, through the
+evaluation scripts and the site's own reader. Before
 submitting: test with an Otari key, then give the Otari account e-mail on the form and
 write one or two sentences on a problem met and how Otari could improve. If Otari is not
 tested, answer that the project does not use Otari.
+
+## Agentic websites list
+
+Soi is listed in the organizers' `docs/agentic_websites.md` (added 5 December, commit
+`fb0c3f7`). That row still says "A labelled scripted demo needs no AI key; bring your own
+key to read any contract", which was true before the site's reader. Replacement row, for
+a pull request against `cognizant-ai-labs/agentic-web`:
+
+```
+|https://soi-light-table.pages.dev/|Soi| Hold a work-abroad contract up to the light before signing (first corridor: Vietnam to Japan). The page reads the contract in the tab, with names and document numbers replaced by tags, then asks two unofficial rules desks on other origins and the agency's own assistant, each after a consent card that shows the exact request. Code, not the model, compares fees, deposits, passports, hours and overtime with rules quoted word for word from public sources, refuses any number not written in the cited clause, and prints a "Before you sign" slip of questions in Vietnamese or English. No AI key needed: a real model reads through the site's own reader within a daily allowance, with a labelled scripted demo when it runs out; bring your own key to use your own model. Ships Desk Kit, which turns a JSON file of sourced rules into a callable rules desk. Callable by peers: the desks share `find_rules` with every site. Open source: https://github.com/duongnq2798/soi-light-table| duongnq2798 | [Link](https://soi-light-table.pages.dev/soi.network.json) |
+```
 
 ## Screenshots to attach
 
@@ -246,8 +266,7 @@ slip; (5) a rules desk page.
 
 - Record and upload the video ([DEMO_SCRIPT.md](DEMO_SCRIPT.md)).
 - Run the organizers' validator when it is released.
-- Run once in the browser on the live site with a real model key and update the "not
-  tested" lines. The evaluation scripts have been run; the browser run has not.
-- Run the negotiation step once on the live sites. It was run end to end locally only.
+- Optional: run once on the live site with your own model key (BYOK) and update the
+  "not tested" lines. The site's own reader has been run in the browser; BYOK has not.
 - Confirm the repository link.
 - Keep the four sites live until 18 January 2027, 17:00 PT.

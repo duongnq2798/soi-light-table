@@ -11,9 +11,12 @@ not add words.
   whole time (a hidden tab makes the desks answer slowly).
 - Open https://soi-light-table.pages.dev and run the check once, including "Ask the
   agency to change the contract", then reload. This warms the caches so the recorded run
-  is fast. The negotiation step was run end to end locally, not on the live sites, so
-  this warm-up is also its first live run. If it does not end with "7 changes agreed, 2
-  still open", stop and find out why before recording.
+  is fast. If the negotiation does not end with "7 changes agreed, 2 still open", stop
+  and find out why before recording. A full run takes about a minute and a half, because
+  a real model reads the contract through the site's reader; cut the waiting in editing.
+- Check the line under the lamp. It should say the contract was read by a real model
+  paid for by this site. If it says "Scripted demo, no AI", the daily allowance is used
+  up: record the next day, or say on camera that this run is the scripted demo.
 - Leave the limit field at its default (the published ceiling).
 - Switch the page to English. Close other tabs and hide bookmarks.
 - Have a second tab ready on https://sending-rules-vn.pages.dev.
@@ -55,8 +58,9 @@ lost its last clause.
       other tabs).
 - [ ] The sample contract's "fictional sample" line is visible at least once.
 - [ ] I say nothing that the page does not do: no "legal" or "illegal", no user numbers.
-- [ ] I do not say or show that a real model ran in the browser. The measurement was
-      made with scripts. The screen is the keyless scripted demo throughout.
+- [ ] What I say about the model matches the line under the lamp in the recorded run:
+      the site's reader (a real model) or the scripted demo. The "sixty-two facts"
+      measurement was made with scripts, and I say so.
 - [ ] I do not call the negotiation result a contract or a deal that binds anyone. It is
       a record of positions with a fictional agency.
 - [ ] Uploaded to YouTube as Public.

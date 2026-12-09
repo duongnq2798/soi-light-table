@@ -218,19 +218,16 @@ Result files: `docs/reader-eval.json`, `docs/reader-eval-hard.json`,
 
 ## Not tested
 
-- A real model with a real key in the browser (BYOK) on the live site. Two models were
-  measured through the evaluation scripts only; see above.
+- A visitor's own key in the browser (BYOK) on the live site. In the browser, only the
+  site's reader (`claude-haiku-5-5` behind `workers/soi-reader`) has been run; see
+  "Real model in the browser" below.
 - Models other than `claude-haiku-5-5` and `claude-sonnet-5-5`, and providers other than
   Anthropic's API. Hosted Otari, the configured BYOK router, was not exercised.
 - Contracts not written by the builder, and real contracts.
 - More than one run per model and case.
-- The negotiation step on the live deployment, and the negotiation in a browser with a
-  real model.
-- The cross-origin loading, the consent cards and the runtime's appended notes with a
-  real model.
-- The erase dialog and the paste dialog clicked through in a browser.
-- The consent choices "Don't ask" and "don't stop me again" clicked in a browser (covered
-  by unit tests of the case logic only).
+- The erase dialog clicked through in a browser.
+- The consent choice "don't stop me again" clicked in a browser ("Don't ask" was: see
+  "Runtime update" below).
 - Print output of the slip.
 - Keyboard-only use from start to finish, a screen reader, reduced-motion mode.
 - Lighthouse, axe, web vitals, frame rate. Not measured.
@@ -269,3 +266,25 @@ several pages at once, a long contract that reaches the reply limit, pages that 
 contract, and choosing the files by hand in the dialog (the test passed File objects to
 the same function the button calls). All three test inputs were clean, generated pages,
 so this shows the path works, not how well real photos are read.
+
+## Runtime update and bridge rewrite (9 December 2026)
+
+The vendored runtime was moved to the organizers' commit `349b090` (8 December): limits
+are checked before the consent card, time on a card no longer counts against the 90 s,
+provider HTTP errors become short messages. The four sites also gained a `_redirects`
+rule so that `bridge/action-bridge.html` is served with status 200 instead of a 308 from
+Cloudflare Pages. Checked as follows; the browser was the Claude desktop app's built-in
+Chromium pane, driven by script (`element.click()` and synthetic pointer events), not by
+hand.
+
+| What | Result |
+| --- | --- |
+| `vendor/agentify-website` against `git archive` of `349b090` | Identical except the two added files (`LICENSE-agentic-web`, `UPSTREAM_COMMIT`) |
+| Unit tests, `build.mjs prod --check`, Desk Kit generating a desk | 44 of 44; build passes; desk generated with the new runtime |
+| Local, scripted router, problem sample | 3 cards, slip with 12 points on 9 clauses, negotiation "7 changes agreed, 2 still open", no console errors |
+| Local, "Don't ask" on the Vietnam desk card | That step shows "You chose not to ask. Nothing was checked against it."; the run goes on to the Japan desk card |
+| Live, each site's `runtime/engine.js` | Same SHA-256 as the vendored file on all four |
+| Live, official `check_partner.mjs` | OK for all four, no warnings (before the rewrite: one warning each about the bridge redirect) |
+| Live, site's reader, problem sample, after the rewrite | Card 1 at 27 s (reading: 7 reader calls), slip at 91 s with 12 points; the three bridges loaded at their `.html` paths; no console errors |
+| Live, negotiation (before the rewrite, same runtime) | "7 changes agreed, 2 still open" |
+
