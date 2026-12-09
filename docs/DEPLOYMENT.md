@@ -101,7 +101,22 @@ Soi: http://127.0.0.1:8080/. Desks: http://localhost:8081/ and http://[::1]:8083
 Agency: http://127.0.0.1:8084/. The local server applies the same `_headers` files.
 The official build accepts plain http only for `localhost`, `127.0.0.1` and `[::1]`.
 
+## Updating the runtime
+
+`vendor/agentify-website` is the organizers' `skills/agentify-website` folder, unchanged,
+at the commit in `UPSTREAM_COMMIT`. To take a newer one, export it from git rather than
+copying a Windows checkout, which may have CRLF line endings:
+
+```shell
+git -C _reference/agentic-web fetch origin
+git -C _reference/agentic-web -c core.autocrlf=false archive origin/main skills/agentify-website LICENSE | tar -x -C <empty folder>
+```
+
+Replace every file in `vendor/agentify-website` with the exported folder, copy `LICENSE`
+to `LICENSE-agentic-web`, write the commit id to `UPSTREAM_COMMIT`, then check with
+`diff -rq <empty folder>/skills/agentify-website vendor/agentify-website` (only those two
+files may differ), run the tests, build, play the scripted run once, and deploy.
+
 ## Source repository
 
-Planned at https://github.com/duongnq2798/soi-light-table. Check that it exists and is
-public before putting the link in the submission.
+Public at https://github.com/duongnq2798/soi-light-table.

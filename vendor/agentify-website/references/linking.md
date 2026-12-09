@@ -20,9 +20,12 @@ partners, each after its own card (`runtime/engine.js`, `_assertAllowedPeer`).
   tells the agent to keep it shorter than that. "Always allow" skips the card for that
   host until the page is reloaded (`runtime/engine.js`, `requestConsent`). A partner on
   the same origin gets no card (`runtime/runner.js`, `requiresThirdPartyApproval`). The
-  policy and limit checks come after the card, so a call the visitor allowed can still
-  be refused or skipped. A card for a site that a partner calls looks the same: it does
-  not say that the partner asks, and the partner chose its label.
+  limit checks come before the card, so a call over a limit is skipped without one, and
+  a call the visitor declines does not count (`runtime/runner.js`,
+  `consumeRemoteBudget` and `releaseRemoteBudget`). The policy checks come after the
+  card, so a call the visitor allowed can still be refused. A card for a site that a
+  partner calls looks the same: it does not say that the partner asks, and the partner
+  chose its label.
 - **After Allow**, the caller fetches the partner's manifest, network file and
   `links.json`. If that manifest has `actions`, the caller also loads the partner's
   `actions.bridge` page in a hidden frame and asks which actions it shares with the
@@ -36,12 +39,13 @@ partners, each after its own card (`runtime/engine.js`, `_assertAllowedPeer`).
 - **Limits per visitor message:** 4 partner calls, 1 per partner network, 24 agent calls
   and 90 s (`runtime/engine.js`, `runTurn`). The 90 s limit is checked when an agent or
   partner call starts; it does not stop one already running (`runtime/runner.js`,
-  `consumeAgentBudget` and `consumeRemoteBudget`). The runtime also sets no timeout on a
-  partner's files (`runtime/remote.js`, `fetchManifest` and `fetchText`, and
-  `runtime/engine.js`, `_loadPublishedLinks`), so a partner that accepts the connection
-  but never answers leaves the visitor's chat waiting until they reload the page. Calls
-  nest at most 5 deep, counting the visitor's site (`runtime/remote.js`,
-  `RemoteRegistry`).
+  `consumeAgentBudget` and `consumeRemoteBudget`). Time the visitor spends on a consent
+  card does not count against it (`runtime/engine.js`, `requestConsent`). The runtime
+  also sets no timeout on a partner's files (`runtime/remote.js`, `fetchManifest` and
+  `fetchText`, and `runtime/engine.js`, `_loadPublishedLinks`), so a partner that
+  accepts the connection but never answers leaves the visitor's chat waiting until they
+  reload the page. Calls nest at most 5 deep, counting the visitor's site
+  (`runtime/remote.js`, `RemoteRegistry`).
 - **Calls back.** A partner is not offered a call back to the site that called it
   (`runtime/runner.js`, `buildToolTable`) when that site is at a domain root and the
   visitor opened it under the host name the partner's URL names. Otherwise the visitor

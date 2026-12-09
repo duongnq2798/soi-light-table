@@ -216,7 +216,6 @@ Tell the user:
     it, live availability and changes such as bookings stay on the site's own page;
   - each partner call runs on the visitor's key after the visitor agrees, at most 4 per
     message and 1 per partner, and costs more than the card's token estimate;
-  - a call over a limit still shows its card first, and allowing it only skips the call;
   - a partner that accepts the connection but never answers leaves the chat waiting,
     with no way to stop it except reloading the page;
   - the consent card shows only the first 140 characters of a request, and the partner
