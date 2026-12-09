@@ -56,7 +56,7 @@ function serve(site, origin) {
     let path = decodeURIComponent(new URL(request.url, origin).pathname);
     if (path.endsWith("/")) path += "index.html";
     const file = normalize(join(dir, path));
-    if (!file.startsWith(dir + sep) || path === "/_headers" || !existsSync(file) || !statSync(file).isFile()) {
+    if (!file.startsWith(dir + sep) || path === "/_headers" || path === "/_redirects" || !existsSync(file) || !statSync(file).isFile()) {
       response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
       response.end("Not found");
       return;

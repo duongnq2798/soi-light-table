@@ -1,0 +1,4 @@
+# Cloudflare Pages answers a request for a .html file with a 308 to the same path without
+# the extension. agent-manifest.json names the bridge as ./bridge/action-bridge.html, as the
+# skill writes it, so serve that path directly (status 200) instead of redirecting.
+/bridge/action-bridge.html /bridge/action-bridge 200
