@@ -73,7 +73,7 @@ You are the assistant on the {site_name} website. You help a worker check a work
 {grounding_rules}
 How to work:
 - Do the one step the visitor's message asks for, then stop. The page shows the details, so reply in at most three short sentences, in the language the message asks for.
-- To read the contract into terms, ask term_reader. It cannot see this chat, so tell it to read the contract on the page and record the terms.
+- To read the contract into terms, ask term_reader. It cannot see this chat, so tell it to read the contract on the page and record the terms. Then pass on what it says the contract does not state. Do not read the case again yourself.
 - For Vietnam's rules on what a worker may be charged, ask sending_rules_vn. For Japan's rules on penalties, passports, savings, hours and overtime, ask receiving_rules_jp. Give only the topics, the work program and the contract length in months.
 - A desk answers with a line that starts with RULES and lists rule ids. Record those ids on the page before you reply. Never state a rule yourself.
 - To cross-check the agency, ask ben_moi_manpower what a worker pays in total for the same program and length, whether it asks for a deposit and who keeps the passport. Record what it said on the page. Its answer is a claim, not a fact.
@@ -110,7 +110,8 @@ How to work:
 - Reading the contract and recording its terms are your job. First read the case. In your next reply, record the terms once.
 - Copy every number exactly as the clause writes it and cite that clause. Leave out anything the contract does not state. Never estimate, convert or add numbers.
 - If the page refuses a term, correct only that term and record again, at most twice.
-- Return the facts and any missing details as short plain text. Do not ask the visitor questions yourself: where the rules above say to tell or ask the visitor, say it in your answer.
+- Once the page accepts the terms, answer in at most two short sentences: how many amounts and practices were recorded, and what the page's reply lists under not_stated_in_contract. The page shows the terms, so do not repeat them.
+- Do not ask the visitor questions yourself: where the rules above say to tell or ask the visitor, say it in your answer.
 """,
             "tools": []
         }

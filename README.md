@@ -115,7 +115,7 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/S
 
 ## Try it
 
-**In the browser, no key, about a minute and a half:**
+**In the browser, no key, a little over a minute:**
 
 1. Open <https://soi-light-table.pages.dev>.
 2. Press and hold the lamp (or focus it and press Enter).

@@ -300,3 +300,30 @@ real key events (Enter, Tab, Escape); a few steps used `element.focus()` to star
 | Defects found and fixed | After erasing, focus fell to the page body and the status still said "Held to the light at …". Now focus goes to "Nothing on the table yet" and the status says the contract was erased |
 | Reduced motion | Not emulated (the pane cannot). In `styles.css` every animation sits under `prefers-reduced-motion: no-preference`; under `reduce` the colour fades drop to 120 ms and the torch is hidden. The lamp's hold fill still moves, as the progress of the hold |
 
+## Shorter reading step (9 December 2026)
+
+The read step made 7 reader calls before the first consent card: term_reader wrote a long
+summary after recording the terms, and the front agent then read the case again to say
+what the contract does not state. The page's reply to `record_terms` already lists that
+(`not_stated_in_contract`, computed by code), so term_reader now answers in at most two
+sentences from it, and the front agent passes that on without reading the case.
+
+Live, site's reader (`claude-haiku-5-5`), problem sample, one run each, timed from the
+lamp in the built-in Chromium pane, cards approved by script:
+
+| | Before | After |
+| --- | --- | --- |
+| Model calls before the first card | 7 | 6 |
+| term_reader's last call | 5.7 s | 2.3 s |
+| Front agent after term_reader | 2 calls, 6.8 s | 1 call, 1.8 s |
+| First consent card | 24–27 s | 15.4 s and 15.9 s |
+| Slip | 91 s | 73 s, 12 points, same as before |
+
+The reply in the read step for this sample: 3 amounts and 4 practices recorded, nothing
+missing, which matches the code's list (wage, length, hours and overtime are all stated).
+
+Seen once, not explained: in a run where the page's `fetch` was wrapped to log model
+calls, the Vietnam desk's bridge did not answer inside the page and the page offered the
+desk's own window (the designed fallback). The next run, without the wrapper, finished
+normally. Not reproduced since.
+

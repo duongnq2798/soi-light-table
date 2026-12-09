@@ -12,7 +12,7 @@ not add words.
 - Open https://soi-light-table.pages.dev and run the check once, including "Ask the
   agency to change the contract", then reload. This warms the caches so the recorded run
   is fast. If the negotiation does not end with "7 changes agreed, 2 still open", stop
-  and find out why before recording. A full run takes about a minute and a half, because
+  and find out why before recording. A full run takes a little over a minute, because
   a real model reads the contract through the site's reader; cut the waiting in editing.
 - Check the line under the lamp. It should say the contract was read by a real model
   paid for by this site. If it says "Scripted demo, no AI", the daily allowance is used

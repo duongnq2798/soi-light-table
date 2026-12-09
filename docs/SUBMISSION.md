@@ -33,7 +33,7 @@ contract. To use your own model, add a key under "AI model": any OpenAI-compatib
 provider that allows browser calls, with a model that makes tool calls.
 
 A full run on the live sites through the site's reader took 72.5 s on 6 December and
-91 s on 9 December (to the slip). Two models were also measured with the evaluation
+73 s on 9 December, with the first consent card at 16 s (to the slip; one run each). Two models were also measured with the evaluation
 scripts in `tools/`, through Anthropic's API: `claude-haiku-5-5` and `claude-sonnet-5-5`
 both read 9 fictional contracts with 62 of 62 facts correct and passed every check of the
 flow evaluation (figures under "The four judging criteria" and in

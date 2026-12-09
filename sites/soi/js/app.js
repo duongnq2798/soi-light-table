@@ -170,7 +170,7 @@ export class Page {
       return `Step: negotiate\nSend the agency this proposal unchanged, then record its POSITIONS line on the page.\nRequest: "${this.case.negotiation.line}"\n${reply}`;
     }
     if (step === "read") {
-      return `Step: read\nAsk term_reader to read the contract on the page and record its terms. Then tell me what the contract does not state.\n${reply}`;
+      return `Step: read\nAsk term_reader to read the contract on the page and record its terms. Then pass on, in one or two sentences, what term_reader says the contract does not state.\n${reply}`;
     }
     const request = {
       sending: `Rules on service fee, brokerage fee, deposit, contract content and where to ask, for a ${program} contract of ${months}, Vietnam to Japan.`,
