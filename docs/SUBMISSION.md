@@ -258,9 +258,23 @@ a pull request against `cognizant-ai-labs/agentic-web`:
 
 ## Screenshots to attach
 
-Six are in `docs/media/` (desktop English: first screen, marked contract, slip; phone Vietnamese: first screen, marked contract, slip). Still to capture by the entrant: (1) the first screen on a phone in Vietnamese; (2) a consent card showing the exact
-request; (3) the marked contract with margin notes on desktop; (4) the "Before you sign"
-slip; (5) a rules desk page.
+`node tools/screenshots.mjs` takes them from one live run (1800 × 1200, 3:2, no captions or
+drawn pointer) into `docs/media/devpost/`. It stops without replacing anything if the run
+falls back to the scripted demo. Captions for the Devpost gallery:
+
+1. `01-first-screen.png`: The first screen. Hold the lamp to start; the line under it says which model reads.
+2. `02-contract-tags.png`: A fictional contract on the light table. Names and document numbers become tags before any model or site sees the text.
+3. `03-consent-card.png`: Before asking another site, the card shows its address and the exact words it will send.
+4. `04-agency-card.png`: Asking the agency's own assistant. Your contract, names and key stay in the tab.
+5. `05-marked-contract.png`: Code compares each term with the rule: 4,800 USD against a 540,000 yen ceiling, and the agency's own answer against what it wrote.
+6. `06-rule-words.png`: Every note opens to the rule's own words and its source.
+7. `07-slip-vietnamese.png`: "Before you sign": the questions to ask, in Vietnamese, ready to print.
+8. `08-negotiation.png`: Asking the agency to change the contract. Code settles each point; the worker's limit is never sent.
+9. `09-rules-desk.png`: A rules desk built with Desk Kit: every rule quoted word for word, with its source.
+10. `10-phone-vietnamese.png`: The first screen on a phone, in Vietnamese.
+
+Taken on 9 December: 1, 2, 9 and 10. Still to take: 3 to 8, in a run on the real model
+(the reader's allowance for this address was used up that day).
 
 ## Before submitting
 

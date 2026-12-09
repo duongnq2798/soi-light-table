@@ -262,7 +262,9 @@ export class Page {
       this.renderAsked();
       const title = document.querySelector(".ask-card h3");
       if (this.steps.negotiate.ui === "working") title?.scrollIntoView({ block: "center" });
-      title?.focus();
+      // Bring the whole card, buttons included, into view inside the column, then focus it.
+      document.querySelector(".ask-card")?.scrollIntoView({ block: "nearest" });
+      title?.focus({ preventScroll: true });
     });
   }
 

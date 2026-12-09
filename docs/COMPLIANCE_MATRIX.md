@@ -38,7 +38,7 @@ Evidence keys:
 | Built with standard web technology | HTML, CSS, ES modules, static hosting | Inspection | PASS | repo |
 | Text description | `docs/SUBMISSION.md` | n/a | READY | file |
 | Video under 2 minutes, entrant explains, public on YouTube | `docs/DEMO_SCRIPT.md` | n/a | NOT DONE (entrant records it) | n/a |
-| Screenshots | n/a | n/a | NOT DONE | n/a |
+| Screenshots | `tools/screenshots.mjs`, `docs/media/devpost/` | One live run with the site's reader | PARTLY DONE (4 of 10; the in-run six need a real-model run) | E |
 | Site available until judging ends | Cloudflare Pages | n/a | Deployed; must stay up to 18 Jan 2027 17:00 PT | E |
 
 ## Spec section 6: interoperability checks

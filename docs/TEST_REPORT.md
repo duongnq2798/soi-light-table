@@ -327,3 +327,23 @@ calls, the Vietnam desk's bridge did not answer inside the page and the page off
 desk's own window (the designed fallback). The next run, without the wrapper, finished
 normally. Not reproduced since.
 
+
+## Consent card out of reach on short screens (9 December 2026)
+
+Found while taking the Devpost screenshots. On wide screens the "Who was asked" column
+stays in view (`position: sticky`) while the contract scrolls. It had no height limit, so
+when the column grew taller than the window, its lower part could not be scrolled into
+view until the page reached the end of the contract. At 1366 × 657 (a common laptop
+window), the first consent card's Ask button sat at y = 850 and stayed there while the
+page scrolled from 783 to 1,200 px; it came into view only near 2,000 px. Tab still
+reached it.
+
+Fix: the column is limited to the window's height and scrolls on its own, and when a
+consent card appears the page brings the whole card into view in that column before
+focusing its title. Checked on the local build at 1366 × 657: card from y = 105 to the
+Ask button's bottom at y = 586, focus on the card's title; tests pass (44).
+
+The reader's allowance is per visitor address per UTC day (120 model calls). Three live
+runs for screenshots, after the day's earlier testing from the same address, used it up:
+the third run fell back to the labelled scripted demo, as designed. `tools/screenshots.mjs`
+now checks the slip's reader line and keeps the old screenshots if a run was scripted.

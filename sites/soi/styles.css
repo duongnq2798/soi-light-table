@@ -98,7 +98,9 @@ main { max-width: var(--frame); margin: 0 auto; padding: 0 var(--gutter) 4rem; }
 
 /* --- the table: who was asked, and the sheet ----------------------------------------- */
 .table { display: grid; gap: 1.5rem; align-items: start; }
-@media (min-width: 68rem) { .table { grid-template-columns: 19rem minmax(0, 1fr); gap: 2rem; } .asked-wrap { position: sticky; top: 1rem; } }
+@media (min-width: 68rem) { .table { grid-template-columns: 19rem minmax(0, 1fr); gap: 2rem; } .asked-wrap { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; padding: 0.5rem; margin: -0.5rem; } }
+/* The column stays in view while the contract scrolls, so it scrolls on its own: a consent
+   card taller than the screen would otherwise keep its buttons out of reach. */
 .asked-heading { font-family: var(--ui); font-size: 0.875rem; font-weight: 600; color: var(--muted); margin-bottom: 0.75rem; }
 .asked { display: grid; gap: 0; }
 @media (min-width: 40rem) and (max-width: 67.99rem) { .asked { grid-template-columns: 1fr 1fr; column-gap: 1.5rem; } }
