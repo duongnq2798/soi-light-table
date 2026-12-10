@@ -813,7 +813,11 @@ export class Page {
       if (item.kind === "amount") {
         return `${name}: ${this.t("neg_agreed_amount", { agreed: this.money(item.agreed, item.currency), was: this.money(item.was, item.currency), floor: this.money(item.floor, item.currency), limit: this.money(Math.min(this.case.negotiation.limits[item.term], item.ask), item.currency) })}`;
       }
-      return `${name}: ${this.t(item.kind === "remove" ? "neg_agreed_remove" : "neg_agreed_value", { value: item.ask })}`;
+      if (item.kind === "remove") return `${name}: ${this.t("neg_agreed_remove")}`;
+      // A bare number reads as nothing: say it in the term's own unit when there is one.
+      const unit = `value_${item.term}`;
+      const value = M[this.lang][unit] ? this.t(unit, { value: item.ask }) : item.ask;
+      return `${name}: ${this.t("neg_agreed_value", { value })}`;
     }
     return `${name}: ${this.t(`neg_open_${item.why}`, { floor: item.floor !== undefined ? this.money(item.floor, item.currency) : "" })}`;
   }
