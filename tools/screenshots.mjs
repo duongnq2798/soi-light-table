@@ -159,6 +159,11 @@ try {
   try { ws.close(); } catch { /* closing */ }
   chrome.kill();
   await sleep(500);
-  if (existsSync(profile)) rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
   rmSync(out, { recursive: true, force: true });
+  // Chrome can hold its profile a moment after it exits: a leftover folder (git-ignored) is not a failed run.
+  try {
+    if (existsSync(profile)) rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+  } catch (error) {
+    console.warn(`left the Chrome profile in place (${error.code}): ${fileURLToPath(profile)}`);
+  }
 }
