@@ -6,11 +6,14 @@
 //
 // Everything on screen is the real site doing the real run. The only thing added is a
 // drawn pointer (a headless browser has none), so a viewer can see what is pressed.
-// Each shot lasts at least as long as its narration clip (demo/audio/<shot>.mp3).
+// Each shot lasts at least as long as its narration clip: the entrant's own recording in
+// demo/voice/ when there is one, else the placeholder in demo/audio/. Record your voice first.
+// The run must be read by the site's reader (a real model): if it falls back to the scripted
+// demo, recording stops, because the narration says a real model reads. VIDEO_ALLOW_SCRIPTED=1 overrides.
 import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, rmSync, writeFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { SHOTS } from "./shots.mjs";
+import { SHOTS, clipFor } from "./shots.mjs";
 
 const SITE = process.env.SOI_URL || "https://soi-light-table.pages.dev/";
 const DESK = process.env.DESK_URL || "https://sending-rules-vn.pages.dev/";
@@ -24,7 +27,7 @@ rmSync(frames, { recursive: true, force: true });
 mkdirSync(frames, { recursive: true });
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const clipSeconds = (id) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", fileURLToPath(new URL(`audio/${id}.mp3`, demo))]).toString().trim());
+const clipSeconds = (id) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", fileURLToPath(new URL(clipFor(id, (name) => existsSync(new URL(name, demo))), demo))]).toString().trim());
 
 const profile = fileURLToPath(new URL("chrome-profile/", demo));
 rmSync(profile, { recursive: true, force: true });
@@ -188,6 +191,9 @@ try {
     await sleep(1600);
     await click("[data-step='agency'] .ask-card .btn-primary");
     await until("!!document.querySelector('#slip-title')", 120, "the end of the run");
+    const scripted = await js("/scripted demo/i.test(document.querySelector('#slip').innerText)");
+    console.log(`reader: ${scripted ? "the scripted demo, no AI" : "a real model"}`);
+    if (scripted && process.env.VIDEO_ALLOW_SCRIPTED !== "1") throw new Error("This run fell back to the scripted demo (the reader's allowance may be used up for today), but the narration says a real model reads. Record again after 07:00 Vietnam time.");
     await scroll("#clause-c6", "start", -40);
     const note = await rect("#clause-c6 .note[data-verdict='differs'] .note-numbers");
     if (note) await move(note.x, note.y);
@@ -245,5 +251,10 @@ try {
   try { ws.close(); } catch { /* closing */ }
   chrome.kill();
   await sleep(500);
-  if (existsSync(profile)) rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
+  // Chrome can hold its profile a moment after it exits: a leftover folder (git-ignored) is not a failed run.
+  try {
+    if (existsSync(profile)) rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 500 });
+  } catch (error) {
+    console.warn(`left the Chrome profile in place (${error.code}): ${profile}`);
+  }
 }

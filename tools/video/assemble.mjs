@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-// Builds the demo video from the recorded frames, the narration clips and the music.
+// Builds the demo video from the recorded frames and the narration clips. No music: the
+// rules forbid copyrighted music, and the narration carries the video.
 //
 //   node tools/video/assemble.mjs        writes demo/soi-demo.mp4
 //
@@ -10,6 +11,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { clipFor as pickClip } from "./shots.mjs";
 
 const demo = new URL("../../demo/", import.meta.url);
 const path = (name) => fileURLToPath(new URL(name, demo));
@@ -17,10 +19,7 @@ const timeline = JSON.parse(readFileSync(new URL("timeline.json", demo), "utf8")
 const PAD = 0.6; // seconds of quiet after each narration clip
 
 // The entrant's own voice wins: demo/voice/<shot>.(wav|m4a|mp3) replaces demo/audio/<shot>.mp3.
-function clipFor(id) {
-  for (const ext of ["wav", "m4a", "mp3"]) if (existsSync(new URL(`voice/${id}.${ext}`, demo))) return `voice/${id}.${ext}`;
-  return `audio/${id}.mp3`;
-}
+const clipFor = (id) => pickClip(id, (name) => existsSync(new URL(name, demo)));
 const seconds = (name) => Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path(name)]).toString().trim());
 const FONT = "C\\:/Windows/Fonts/segoeui.ttf";
 const BAR = 48;
@@ -95,8 +94,7 @@ timeline.shots.forEach((shot, i) => {
   at += target;
 });
 const total = at;
-inputs.push("-i", path("music.mp3"));
-const music = timeline.shots.length + 1;
+const cardBase = timeline.shots.length + 1; // input index of the first title card
 // Cards fade in and out over the joined footage.
 const cardFilters = [];
 CARDS.forEach((card, k) => {
@@ -104,7 +102,7 @@ CARDS.forEach((card, k) => {
   const a = shot.at + card.from * shot.target;
   const b = shot.at + card.to * shot.target;
   inputs.push("-loop", "1", "-t", total.toFixed(2), "-i", path(card.file));
-  const input = music + 1 + k;
+  const input = cardBase + k;
   const last = k === CARDS.length - 1;
   cardFilters.push(`[${input}:v]format=rgba,fade=t=in:st=${a.toFixed(2)}:d=0.35:alpha=1,fade=t=out:st=${(b - 0.35).toFixed(2)}:d=0.35:alpha=1[card${k}]`);
   cardFilters.push(`[vc${k}][card${k}]overlay=enable='between(t\,${a.toFixed(2)}\,${b.toFixed(2)})'${last ? "[v]" : `[vc${k + 1}]`}`);
@@ -114,8 +112,7 @@ const filter = [
   `${timeline.shots.map((_, i) => `[v${i}]`).join("")}concat=n=${timeline.shots.length}:v=1:a=0[vc0]`,
   ...cardFilters,
   ...audio,
-  `[${music}:a]atrim=duration=${total.toFixed(3)},volume=0.11,afade=t=in:d=1.5,afade=t=out:st=${(total - 2.5).toFixed(3)}:d=2.5[m]`,
-  `${timeline.shots.map((_, i) => `[a${i}]`).join("")}[m]amix=inputs=${timeline.shots.length + 1}:normalize=0:duration=longest,atrim=duration=${total.toFixed(3)}[a]`,
+  `${timeline.shots.map((_, i) => `[a${i}]`).join("")}amix=inputs=${timeline.shots.length}:normalize=0:duration=longest,atrim=duration=${total.toFixed(3)}[a]`,
 ].join(";\n");
 writeFileSync(new URL("filter.txt", demo), filter);
 execFileSync("ffmpeg", ["-y", "-v", "error", ...inputs, "-filter_complex_script", path("filter.txt"), "-map", "[v]", "-map", "[a]",

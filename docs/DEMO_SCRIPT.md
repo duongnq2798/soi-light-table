@@ -1,5 +1,9 @@
 # Demo video script
 
+This is the script for recording the screen by hand. The scripted route, with your voice
+recorded first and the picture recorded to fit it, is in `VOICE_RECORDING.md`; both use the
+same lines.
+
 Target length: 1 minute 56 seconds. The rules say under 2 minutes, in a browser, with the
 entrant explaining. Speak the lines yourself. The lines are short on purpose. About 250
 words in total. There are four seconds of margin, so cut waiting time in editing and do
@@ -27,15 +31,15 @@ not add words.
 | Time | On screen | Say |
 | --- | --- | --- |
 | 0:00–0:11 | The first screen. The headline "Is this contract safe to sign?" and the lamp. | "I'm a solo developer from Vietnam. Every year, tens of thousands of Vietnamese workers sign a contract to work in Japan. Many pay more than the law allows." |
-| 0:11–0:20 | Scroll a little to show the sample contract on the sheet. Point at the line about names being replaced. | "So I built Soi. It means: hold it up to the light. Before any agent reads a contract, names and passport numbers are replaced." |
-| 0:20–0:29 | Scroll up. Press and hold the lamp. The first step lights up. | "You hold the lamp, and an agent in your browser reads the terms. My code refuses any number that is not written in the contract." |
-| 0:29–0:41 | The first consent card. Move the pointer over the host name and the request text. Press "Ask". | "Then it asks another website: a rules desk for Vietnam. I made the card show the address and the exact words it will send, before anything leaves." |
+| 0:11–0:20 | Scroll a little to show the sample contract on the sheet. Point at the line about names being replaced. | "So I built Soi: hold it up to the light. Before any agent reads a contract, names and passport numbers are replaced with tags." |
+| 0:20–0:29 | Scroll up. Press and hold the lamp. The first step lights up. | "I hold the lamp. An agent in my browser reads the terms with a real model, Claude Haiku. My code refuses any number that is not written in the contract." |
+| 0:29–0:41 | The first consent card. Move the pointer over the host name and the request text. Press "Ask". | "Then it asks another website: a rules desk for Vietnam. Before anything leaves, I see the address and the exact words it will send." |
 | 0:41–0:48 | The second card. Press "Ask". The light passes down the sheet; marks appear. | "A second desk answers for Japan. Each desk's agent runs here, in the worker's own browser." |
-| 0:48–1:01 | The third card (the agency). Press "Ask". Then scroll to clause 6 with its two notes. | "Then it asks the agency's own assistant what a worker pays, and the agency never sees that question. It said three thousand six hundred dollars. The contract says six thousand three hundred." |
+| 0:48–1:01 | The third card (the agency). Press "Ask". Then scroll to clause 6 with its two notes. | "Then it asks the agency's own assistant what a worker pays. It never sees the contract. It said three thousand six hundred dollars. The contract says six thousand three hundred." |
 | 1:01–1:11 | Scroll slowly down the marked clauses. Open one "The rule's own words and source". | "Nine clauses differ from published rules. Every note shows the numbers and the rule's own words. The model only reads. My code does the checking." |
 | 1:11–1:18 | Scroll to the "Before you sign" slip. Switch the language to Tiếng Việt for two seconds, then back to English. | "The result is a page of questions to ask before signing, in Vietnamese, ready to print." |
-| 1:18–1:33 | On the slip, press "Send the proposal for 9 points". The consent card appears: move the pointer along the proposal line (it starts with PROPOSAL). Press "Ask". The heading changes to "7 changes agreed, 2 still open". | "The worker can also ask the agency to change the contract. Their limit is never sent. Code settles each point: seven changes agreed, two still open." |
-| 1:33–1:44 | Stay on the outcome. Scroll once over the agreed and open points, down to "How your limit was sealed". | "I also tested it with real models, in scripts outside the browser: two Claude models read nine test contracts I wrote, with all sixty-two facts correct." |
+| 1:18–1:33 | On the slip, press "Send the proposal for 9 points". The consent card appears: move the pointer along the proposal line (it starts with PROPOSAL). Press "Ask". The heading changes to "7 changes agreed, 2 still open". | "The worker can also ask the agency to change the contract. Their limit is never sent, only a sealed fingerprint. Code settles each point: seven agreed, two still open." |
+| 1:33–1:44 | Stay on the outcome. Scroll once over the agreed and open points, down to "How your limit was sealed". | "I also tested it in scripts outside the browser: two Claude models read nine test contracts I wrote, with all sixty-two facts correct." |
 | 1:44–1:56 | Switch to the rules desk tab. Scroll its rules once. | "I built the desks with Desk Kit, my open-source tool. Anyone who can quote a rule can publish one. Thank you." |
 
 What was cut to make room: the opening and the two desk cards are shorter, the
@@ -58,6 +62,8 @@ lost its last clause.
       other tabs).
 - [ ] The sample contract's "fictional sample" line is visible at least once.
 - [ ] I say nothing that the page does not do: no "legal" or "illegal", no user numbers.
+- [ ] Shot 3 says a real model (Claude Haiku) reads. If the recorded run fell back to the
+      scripted demo, record again the next day; do not keep that line over a scripted run.
 - [ ] What I say about the model matches the line under the lamp in the recorded run:
       the site's reader (a real model) or the scripted demo. The "sixty-two facts"
       measurement was made with scripts, and I say so.
