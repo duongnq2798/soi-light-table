@@ -9,6 +9,7 @@ import { Redactor } from "./redact.js";
 import { SAMPLES, FX, sampleById } from "./samples.js";
 import { M, fmt, glue, LANGS } from "./messages.js";
 import { CONFIG } from "./config.js";
+import { PREVIEW } from "./preview.js";
 import { Pages } from "./pages.js";
 
 const HOLD_MS = 600;
@@ -35,6 +36,7 @@ function h(tag, attrs = {}, ...children) {
 export class Page {
   constructor() {
     this.lang = Page.firstLang();
+    this.level = Page.firstLevel();
     this.case = new Case({
       storage: Page.tabStorage(),
       fx: FX,
@@ -60,6 +62,11 @@ export class Page {
       if (LANGS.includes(saved)) return saved;
     } catch { /* storage blocked */ }
     return (navigator.language || "en").toLowerCase().startsWith("vi") ? "vi" : "en";
+  }
+
+  /** How "What this cannot tell you" is worded: plain words unless the visitor asked for the technical account. */
+  static firstLevel() {
+    try { return sessionStorage.getItem("soi.level") === "tech" ? "tech" : "plain"; } catch { return "plain"; }
   }
 
   static tabStorage() {
@@ -391,6 +398,7 @@ export class Page {
     this.renderAsked();
     this.renderSheet();
     this.renderSlip();
+    this.renderPreview();
   }
 
   renderChrome() {
@@ -408,13 +416,24 @@ export class Page {
     set("#console-title", this.t("console_title"));
     set("#console-note", this.t("console_note"));
     set("#footer-text", this.t("footer"));
+    set("#trust-tags", this.t("trust_tags"));
+    set("#trust-numbers", this.t("trust_numbers"));
+    set("#trust-erase", this.t("trust_erase"));
+    set("#trust-source", this.t("trust_source"));
+    set("#level-label", this.t("level_label"));
+    document.querySelector("#trust")?.setAttribute("aria-label", this.t("trust_label"));
+    for (const button of document.querySelectorAll("[data-level]")) {
+      button.textContent = this.t(`level_${button.dataset.level}`);
+      button.setAttribute("aria-pressed", String(button.dataset.level === this.level));
+    }
     document.querySelector("#table")?.setAttribute("aria-label", this.t("table_label"));
     const list = (selector, items) => {
       const node = document.querySelector(selector);
       if (node) node.replaceChildren(...items.map((item) => h("li", { text: glue(item) })));
     };
-    list("#limits-list", M[this.lang].limits);
-    list("#privacy-list", M[this.lang].privacy);
+    const plain = this.level === "plain";
+    list("#limits-list", M[this.lang][plain ? "limits_plain" : "limits"]);
+    list("#privacy-list", M[this.lang][plain ? "privacy_plain" : "privacy"]);
     for (const button of document.querySelectorAll("[data-lang]")) {
       button.setAttribute("aria-pressed", String(button.dataset.lang === this.lang));
     }
@@ -745,7 +764,7 @@ export class Page {
   }
 
   // The slip: what to ask before signing, written for the person who signs.
-  question(group) {
+  question(group, months = this.case.terms?.contract_months) {
     const { finding } = group.items[0];
     const n = finding.numbers || {};
     if (group.verdict === "unclear") return this.t("q_unclear", { what: this.missing(finding.missing) });
@@ -753,7 +772,7 @@ export class Page {
       charged: n.original ? n.original.map((o) => this.money(o.amount, o.currency)).join(" + ") : "",
       limit: n.currency ? this.money(n.limit, n.currency) : n.limit,
       excess: n.excess ? this.money(n.excess, n.currency) : "",
-      months: this.case.terms?.contract_months ?? "",
+      months: months ?? "",
       stated: n.stated,
     };
     return this.t(`q_${group.term}`, params);
@@ -891,6 +910,63 @@ export class Page {
     ].filter(Boolean));
   }
 
+  // --- the preview beside the lamp -------------------------------------------------------
+
+  /** A desk's date as people write it. */
+  day(iso) {
+    return new Intl.DateTimeFormat(this.lang === "vi" ? "vi-VN" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+  }
+
+  /**
+   * What the slip will say, before anything is sent. For a sample it is that sample's own
+   * result, worked out by this page's code (tools/preview.mjs); for a pasted contract it is
+   * the first sample's, and says so. Once a run has finished it points to the real slip.
+   */
+  renderPreview() {
+    const card = document.querySelector("#preview");
+    if (!card) return;
+    const anyDesk = DESK_KEYS.some((key) => this.case.desks[key].state === "applied");
+    if (anyDesk && !this.running) {
+      const model = this.slipModel();
+      const n = model.raise.length + model.agency.length;
+      card.dataset.state = "done";
+      card.replaceChildren(
+        h("p", { class: "preview-kicker", text: this.t("preview_done_kicker") }),
+        h("h2", { id: "preview-title", text: n ? this.t("preview_done_raise", { n }) : this.t("preview_done_clear") }),
+        h("a", { class: "btn btn-primary preview-go", href: "#slip", text: this.t("preview_done_link"), onclick: (event) => { event.preventDefault(); document.querySelector("#slip")?.scrollIntoView({ block: "start" }); document.querySelector("#slip-title")?.focus({ preventScroll: true }); } }),
+      );
+      return;
+    }
+    const pasted = this.case.source.kind === "pasted";
+    const sample = sampleById(this.case.source.sampleId) || SAMPLES[0];
+    const data = PREVIEW.samples[sample.id];
+    if (!data) { card.hidden = true; return; }
+    card.hidden = false;
+    card.dataset.state = "preview";
+    const desk = (item) => CONFIG.desks[item.desk];
+    const source = (item) => h("a", { href: item.rule.source.url, rel: "noopener noreferrer", target: "_blank", text: `${item.rule.source.title}, ${item.rule.source.locator}` });
+    const ref = (item) => h("p", { class: "slip-ref" }, this.t("clause_ref", { n: item.clause.replace(/^c/, "") }), " · ", source(item));
+    const asGroup = (item) => ({ verdict: item.verdict, term: item.term, items: [{ finding: { verdict: item.verdict, numbers: item.numbers, clause: item.clause, desk: item.desk } }] });
+    const body = data.raise
+      ? [
+        h("ol", { class: "slip-questions preview-questions" }, ...data.items.map((item) => h("li", {}, h("p", { class: "slip-q", text: this.question(asGroup(item), data.months) }), ref(item)))),
+        data.raise > data.items.length ? h("p", { class: "preview-more", text: this.t("preview_more", { n: data.raise - data.items.length }) }) : null,
+      ]
+      : [
+        h("p", { class: "preview-note", text: this.t("preview_clear_note") }),
+        h("ul", { class: "preview-clear" }, ...data.items.map((item) => h("li", {},
+          h("p", { class: "preview-term" }, h("span", { class: `seal seal-${desk(item)?.seal || "ring"}`, "aria-hidden": "true" }), h("span", { text: this.t(`term_${item.term}`) })),
+          h("p", { class: "note-numbers ledger", text: this.numbersLine({ verdict: item.verdict, numbers: item.numbers }) }),
+          ref(item)))),
+      ];
+    card.replaceChildren(
+      h("p", { class: "preview-kicker", text: this.t(pasted ? "preview_kicker_pasted" : "preview_kicker", { name: sample.label[this.lang] }) }),
+      h("h2", { id: "preview-title", text: data.raise ? this.t("preview_title_raise", { n: data.raise }) : this.t("preview_title_clear") }),
+      ...body,
+      h("p", { class: "preview-proof", text: this.t("preview_proof", { date: [...new Set(Object.values(PREVIEW.as_of))].map((iso) => this.day(iso)).join(" / ") }) }),
+    );
+  }
+
   saveSlip() {
     const text = document.querySelector("#slip").innerText.replace(/\n{3,}/g, "\n\n");
     const link = h("a", { href: URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" })), download: "soi-before-you-sign.txt" });
@@ -1010,6 +1086,13 @@ export class Page {
       });
     }
     document.querySelector("#model-button")?.addEventListener("click", () => this.openConsole());
+    for (const button of document.querySelectorAll("[data-level]")) {
+      button.addEventListener("click", () => {
+        this.level = button.dataset.level;
+        try { sessionStorage.setItem("soi.level", this.level); } catch { /* storage blocked */ }
+        this.renderChrome();
+      });
+    }
     this.bindLamp();
     this.bindTorch();
   }

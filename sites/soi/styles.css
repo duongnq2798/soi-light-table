@@ -66,7 +66,10 @@ h2[tabindex="-1"]:focus, h3[tabindex="-1"]:focus, span[tabindex="-1"]:focus { ou
 
 /* --- hero ---------------------------------------------------------------------------- */
 main { max-width: var(--frame); margin: 0 auto; padding: 0 var(--gutter) 4rem; }
-.hero { padding: clamp(1.25rem, 0.5rem + 3vw, 3rem) 0 clamp(1.5rem, 1rem + 2vw, 2.5rem); max-width: 54rem; }
+.hero { padding: clamp(1.25rem, 0.5rem + 3vw, 3rem) 0 clamp(1.5rem, 1rem + 2vw, 2.5rem); }
+.hero-main { max-width: 54rem; }
+/* On a wide screen the right of the hero shows what the lamp leads to, beside the lamp. */
+@media (min-width: 68rem) { .hero { display: grid; grid-template-columns: minmax(0, 1fr) 23rem; gap: 3rem; align-items: center; } }
 #question { font-family: var(--proclaim); font-weight: 680; font-size: clamp(2.5rem, 1.35rem + 5.6vw, 5.5rem); line-height: 0.98; letter-spacing: -0.025em; }
 :lang(vi) #question { line-height: 1.12; letter-spacing: -0.02em; }
 .lead { margin-top: 1rem; font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem); line-height: 1.5; max-width: 62ch; color: var(--ink); }
@@ -87,7 +90,35 @@ main { max-width: var(--frame); margin: 0 auto; padding: 0 var(--gutter) 4rem; }
 .lamp[aria-disabled="true"] { cursor: default; }
 .lamp[aria-disabled="true"]:not([data-phase="running"]) { opacity: 0.6; }
 .lamp-status { flex: 1 1 16rem; font-size: 0.9375rem; color: var(--muted); min-height: 3em; }
-.reader-line { margin-top: 0.75rem; font-size: 0.875rem; color: var(--muted); max-width: 62ch; }
+.reader-line { margin-top: 0.625rem; font-size: 0.875rem; color: var(--muted); max-width: 62ch; }
+
+/* What happens to the contract, in four short facts. Not buttons, so not pills. */
+.trust { display: flex; flex-wrap: wrap; gap: 0.375rem 1.25rem; margin-top: 1rem; font-size: 0.875rem; line-height: 1.4; max-width: 50rem; }
+.trust li { display: inline-flex; align-items: center; gap: 0.4375rem; }
+.trust-icon { flex: none; width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+html[data-room="dark"] .trust-icon { color: var(--lamp); }
+
+/* The preview: a slip torn from the pad, worked out by the page's code from a sample. */
+.preview {
+  --ink: #16223b; --muted: #4a566f; --sheet: #fdfefc; --table-2: #f3f7f5; --line: #cbd5d0; --line-strong: #6b7890;
+  color: var(--ink); background: var(--sheet); border-top: 2px dashed var(--ink); border-radius: 0 0 0.75rem 0.75rem;
+  padding: 1.25rem 1.375rem 1.25rem; display: grid; gap: 0.75rem; max-width: 34rem; margin-top: 2rem;
+}
+@media (min-width: 68rem) { .preview { margin-top: 0; } }
+.preview :focus-visible { outline-color: var(--ink); }
+.preview-kicker { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.preview h2 { font-family: var(--proclaim); font-weight: 680; font-size: 1.625rem; line-height: 1.1; letter-spacing: -0.015em; }
+:lang(vi) .preview h2 { line-height: 1.24; }
+.preview-questions { gap: 0.875rem; }
+.preview .slip-q { font-size: 1rem; line-height: 1.5; }
+.preview-more { font-size: 0.9375rem; font-weight: 600; }
+.preview-note { font-size: 0.9375rem; }
+.preview-clear { display: grid; gap: 0.75rem; }
+.preview-term { display: flex; align-items: center; gap: 0.5rem; font-weight: 600; color: var(--clear); }
+.preview .seal { width: 1rem; height: 1rem; }
+.preview .seal::before { background: var(--sheet); }
+.preview-proof { font-size: 0.75rem; line-height: 1.5; color: var(--muted); border-top: 1px solid var(--line); padding-top: 0.625rem; }
+.preview-go { justify-self: start; display: inline-flex; align-items: center; text-decoration: none; }
 @media (prefers-reduced-motion: no-preference) {
   .lamp:active { transform: scale(0.985); }
   .lamp-nudge { animation: nudge 280ms var(--out); }
@@ -228,7 +259,13 @@ mark { background: var(--lamp); color: inherit; padding: 0.05em 0.2em; border-ra
 
 /* --- limits, console, footer --------------------------------------------------------- */
 .limits { margin-top: 4rem; display: grid; gap: 2rem; border-top: 1px solid var(--line-strong); padding-top: 2rem; }
-@media (min-width: 52rem) { .limits { grid-template-columns: 1fr 1fr; gap: 3rem; } }
+@media (min-width: 52rem) { .limits { grid-template-columns: 1fr 1fr; gap: 1.5rem 3rem; } }
+/* Plain words for the worker, the technical account for whoever checks the work. */
+.level { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+.level-label { font-size: 0.875rem; color: var(--muted); }
+.level-switch { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px; background: var(--table-2); }
+.level-switch button { border: 0; background: none; padding: 0.25rem 0.875rem; border-radius: 999px; font-size: 0.875rem; cursor: pointer; min-height: 2rem; }
+.level-switch button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
 .limits h2 { font-family: var(--proclaim); font-weight: 650; font-size: 1.5rem; line-height: 1.2; margin-bottom: 0.75rem; }
 .limits ul { display: grid; gap: 0.75rem; padding-left: 1.125rem; list-style: disc; max-width: 62ch; }
 

@@ -20,6 +20,7 @@
   <link rel="modulepreload" href="js/checks.js">
   <link rel="modulepreload" href="js/redact.js">
   <link rel="modulepreload" href="js/samples.js">
+  <link rel="modulepreload" href="js/preview.js">
   <link rel="modulepreload" href="js/messages.js">
   <link rel="modulepreload" href="js/config.js">
   <link rel="modulepreload" href="js/rule-shape.js">
@@ -84,18 +85,27 @@
 
   <main>
     <section class="hero" aria-labelledby="question">
-      <h1 id="question">Is this contract safe to sign?</h1>
-      <p id="lead" class="lead"></p>
-      <div id="choose" class="choose" role="group" aria-label="Choose a contract"></div>
-      <div class="lamp-row">
-        <button type="button" id="lamp" class="lamp" data-phase="idle" aria-describedby="lamp-status">
-          <span class="lamp-fill" aria-hidden="true"></span>
-          <span class="lamp-ring" aria-hidden="true"></span>
-          <span class="lamp-label">Hold to light</span>
-        </button>
-        <p id="lamp-status" class="lamp-status" role="status" aria-live="polite"></p>
+      <div class="hero-main">
+        <h1 id="question">Is this contract safe to sign?</h1>
+        <p id="lead" class="lead"></p>
+        <div id="choose" class="choose" role="group" aria-label="Choose a contract"></div>
+        <div class="lamp-row">
+          <button type="button" id="lamp" class="lamp" data-phase="idle" aria-describedby="lamp-status">
+            <span class="lamp-fill" aria-hidden="true"></span>
+            <span class="lamp-ring" aria-hidden="true"></span>
+            <span class="lamp-label">Hold to light</span>
+          </button>
+          <p id="lamp-status" class="lamp-status" role="status" aria-live="polite"></p>
+        </div>
+        <ul id="trust" class="trust" aria-label="What Soi does with your contract">
+          <li><svg class="trust-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5v4.6c0 .4.2.8.4 1.1l6.4 6.4a1.5 1.5 0 0 0 2.1 0l4.4-4.4a1.5 1.5 0 0 0 0-2.1L9.9 3.7c-.3-.3-.7-.4-1.1-.4H4.2C3.5 3.3 3 3.8 3 4.5Z"/><circle cx="6.6" cy="6.9" r="1.1"/></svg><span id="trust-tags">Names and ID numbers become tags first</span></li>
+          <li><svg class="trust-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="M11.5 2.8H5.6c-.8 0-1.4.6-1.4 1.4v11.6c0 .8.6 1.4 1.4 1.4h8.8c.8 0 1.4-.6 1.4-1.4V7.1Z"/><path d="M11.4 2.8v4.4h4.4"/><path d="m7.3 12 1.9 1.9 3.6-3.8"/></svg><span id="trust-numbers">Every number checked against its clause</span></li>
+          <li><svg class="trust-icon" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="4.2" width="14.4" height="11.6" rx="1.6"/><path d="M2.8 7.6h14.4"/><path d="m8 10.3 4 3.6m0-3.6-4 3.6"/></svg><span id="trust-erase">Nothing kept once you close the tab</span></li>
+          <li><svg class="trust-icon" viewBox="0 0 20 20" aria-hidden="true"><path d="m7 6.2-4 3.8 4 3.8"/><path d="m13 6.2 4 3.8-4 3.8"/><path d="m11.3 4-2.6 12"/></svg><a id="trust-source" href="https://github.com/duongnq2798/soi-light-table" rel="noopener noreferrer" target="_blank">Open source</a></li>
+        </ul>
+        <p id="reader-line" class="reader-line"></p>
       </div>
-      <p id="reader-line" class="reader-line"></p>
+      <aside id="preview" class="preview" aria-labelledby="preview-title"></aside>
     </section>
 
     <section id="table" class="table" aria-label="The contract on the light table">
@@ -113,6 +123,13 @@
     <section id="slip" class="slip" aria-labelledby="slip-title" hidden></section>
 
     <section id="limits" class="limits" aria-labelledby="limits-title">
+      <div class="level" role="group" aria-labelledby="level-label">
+        <span id="level-label" class="level-label">How to explain it</span>
+        <span class="level-switch">
+          <button type="button" data-level="plain" aria-pressed="true">Plain words</button>
+          <button type="button" data-level="tech" aria-pressed="false">Technical</button>
+        </span>
+      </div>
       <div>
         <h2 id="limits-title">What this cannot tell you</h2>
         <ul id="limits-list"></ul>

@@ -8,6 +8,8 @@ import { SAMPLES, FX, sampleById } from "../sites/soi/js/samples.js";
 import { respond } from "../sites/soi/js/scripted-policy.js";
 import { M, fmt } from "../sites/soi/js/messages.js";
 import { validateDesk } from "../kit/lib/validate-desk.mjs";
+import { PREVIEW } from "../sites/soi/js/preview.js";
+import { computePreview } from "../tools/preview.mjs";
 
 const sendingDesk = JSON.parse(readFileSync(new URL("../desks/sending-vn.json", import.meta.url), "utf8"));
 const receivingDesk = JSON.parse(readFileSync(new URL("../desks/receiving-jp.json", import.meta.url), "utf8"));
@@ -303,4 +305,16 @@ test("amounts written only in Vietnamese words are read, and ordinary words are 
   assert.deepEqual(words("thời hạn 3 năm, làm việc năm ngày một tuần"), []); // "năm" is "year" or a lone five: never counted
   assert.ok(Numbers.states("nộp tiền ký quỹ một trăm triệu đồng", 100000000));
   assert.ok(!Numbers.states("nộp tiền ký quỹ một trăm triệu đồng", 10000000));
+});
+
+test("the preview beside the lamp is what the page's own code works out from the samples and the desks", () => {
+  // If a rule, a rate or a sample changes, run `node tools/preview.mjs` so the preview
+  // never shows a number a real run would not.
+  assert.deepEqual(PREVIEW, computePreview());
+  assert.equal(PREVIEW.samples["offer-with-problems"].raise, 9);
+  assert.equal(PREVIEW.samples["clean-offer"].raise, 0);
+  for (const lang of ["en", "vi"]) {
+    assert.equal(M[lang].limits_plain.length, M.en.limits_plain.length);
+    assert.equal(M[lang].privacy_plain.length, M.en.privacy_plain.length);
+  }
 });
