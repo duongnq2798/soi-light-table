@@ -273,9 +273,9 @@ falls back to the scripted demo. Captions for the Devpost gallery:
 9. `09-rules-desk.png`: A rules desk built with Desk Kit: every rule quoted word for word, with its source.
 10. `10-phone-vietnamese.png`: The first screen on a phone, in Vietnamese.
 
-All ten taken on 10 December 2026, about 09:41 Vietnam time, in one run on the live site with
-the site's reader (a real model, Claude Haiku), after the fix that gives agreed values their
-unit ("40 hours a week", "25% over the normal wage").
+All ten taken on 10 December 2026, about 22:58 Vietnam time, in one run on the live site with
+the site's reader (a real model, Claude Haiku), after the first-screen change in 613d5bd (the
+slip's first questions beside the lamp, four short facts, plain or technical limits).
 
 ## Before submitting
 
