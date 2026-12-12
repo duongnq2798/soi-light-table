@@ -17,7 +17,7 @@ Your agent checks a work-abroad contract against published rules from independen
 - Desk Kit (community tool): https://github.com/duongnq2798/soi-light-table/tree/main/kit
 - Rules desks built with the kit: https://sending-rules-vn.pages.dev and https://receiving-rules-jp.pages.dev
 - Fictional counterparty: https://ben-moi-manpower-demo.pages.dev
-- Video: TODO (YouTube link)
+- Video: https://youtu.be/cOQUxIO8oA0
 
 ## Which model a judge needs
 
@@ -279,7 +279,7 @@ slip's first questions beside the lamp, four short facts, plain or technical lim
 
 ## Before submitting
 
-- Record and upload the video ([DEMO_SCRIPT.md](DEMO_SCRIPT.md)).
+- Video recorded and uploaded: https://youtu.be/cOQUxIO8oA0 (1:55, the entrant's own voice, English subtitles, no music).
 - Run the organizers' validator when it is released.
 - Optional: run once on the live site with your own model key (BYOK) and update the
   "not tested" lines. The site's own reader has been run in the browser; BYOK has not.

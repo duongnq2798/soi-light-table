@@ -13,7 +13,7 @@
 
 <a href="https://soi-light-table.pages.dev"><img src="docs/media/devpost/01-first-screen.png" alt="Soi's first screen: the question 'Is this contract safe to sign?', the lamp to hold, and beside it the first questions from the sample contract" width="820"></a>
 
-**[Open the live site](https://soi-light-table.pages.dev)** · [How it works](#how-it-works) · [Try it](#try-it) · [Desk Kit](kit/README.md) · [Test report](docs/TEST_REPORT.md)
+**[Open the live site](https://soi-light-table.pages.dev)** · [Watch the demo (1:55)](https://youtu.be/cOQUxIO8oA0) · [How it works](#how-it-works) · [Try it](#try-it) · [Desk Kit](kit/README.md) · [Test report](docs/TEST_REPORT.md)
 
 </div>
 

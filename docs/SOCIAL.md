@@ -4,7 +4,7 @@ Ready to paste. Each post names the card to attach (`docs/media/social/`). The s
 carry these cards as link previews, so a bare link also shows the card on X, Telegram,
 Facebook and Slack.
 
-Replace `<VIDEO>` with the YouTube link once the video is up. Every figure here is sourced
+Every figure here is sourced
 in [RESEARCH.md](RESEARCH.md) or measured in [TEST_REPORT.md](TEST_REPORT.md); change a
 number only together with its source.
 
@@ -36,7 +36,7 @@ number only together with its source.
 
 > The desks are built with Desk Kit, open source: anyone who can quote a rule can publish one that any agentic website can ask.
 >
-> Demo: <VIDEO>
+> Demo: https://youtu.be/cOQUxIO8oA0
 > Code: https://github.com/duongnq2798/soi-light-table
 >
 > Built for the Open Agentic Web Challenge.
@@ -49,7 +49,7 @@ attach `soi.png`
 >
 > Soi reads a work-abroad contract in your browser, asks independent rules desks what Vietnam and Japan publish, and marks every term that differs. The agency never learns you checked.
 >
-> https://soi-light-table.pages.dev · demo <VIDEO>
+> https://soi-light-table.pages.dev · demo https://youtu.be/cOQUxIO8oA0
 
 ## Telegram or Facebook (Tiếng Việt)
 
@@ -64,7 +64,7 @@ attach `soi.png`
 > Kết quả là một trang câu hỏi bằng tiếng Việt để hỏi trước khi ký, in ra được.
 >
 > Dùng thử, không cần đăng ký: https://soi-light-table.pages.dev
-> Video: <VIDEO>
+> Video: https://youtu.be/cOQUxIO8oA0
 >
 > Soi không phải tư vấn pháp lý. Hai bàn quy định là bản cộng đồng, không chính thức; mỗi quy định đều trích nguyên văn và có đường dẫn đến nguồn.
 
@@ -82,7 +82,7 @@ attach `desk-vn.png`
 >
 > Live: https://soi-light-table.pages.dev
 > Code: https://github.com/duongnq2798/soi-light-table
-> Demo: <VIDEO>
+> Demo: https://youtu.be/cOQUxIO8oA0
 
 ## Card sizes
 
