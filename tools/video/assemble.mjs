@@ -18,7 +18,7 @@ import { clipFor as pickClip, SHOTS } from "./shots.mjs";
 const demo = new URL("../../demo/", import.meta.url);
 const path = (name) => fileURLToPath(new URL(name, demo));
 const timeline = JSON.parse(readFileSync(new URL("timeline.json", demo), "utf8"));
-const PAD = 0.6; // seconds of quiet after each narration clip
+const PAD = 0.35; // seconds of quiet after each narration clip (the clips keep a little air of their own)
 
 // The entrant's own voice wins: demo/voice/<shot>.(wav|m4a|mp3) replaces demo/audio/<shot>.mp3.
 const clipFor = (id) => pickClip(id, (name) => existsSync(new URL(name, demo)));

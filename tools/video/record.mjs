@@ -20,7 +20,7 @@ const DESK = process.env.DESK_URL || "https://sending-rules-vn.pages.dev/";
 const CHROME = process.env.CHROME || `${process.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`;
 const PORT = 9333;
 const VIEW = { width: 1280, height: 688, scale: 1.5 }; // 1920 x 1032 frames; the editor adds a 48 px address bar
-const PAD = 0.6; // seconds of quiet after each narration clip
+const PAD = 0.35; // seconds of quiet after each narration clip (the clips keep a little air of their own)
 const demo = new URL("../../demo/", import.meta.url);
 const frames = new URL("frames/", demo);
 rmSync(frames, { recursive: true, force: true });
@@ -107,6 +107,20 @@ async function press(x, y, holdMs = 90) {
   await send("Input.dispatchMouseEvent", { type: "mouseReleased", x, y, button: "left", clickCount: 1 });
 }
 async function click(selector, text, holdMs) {
+  // A control inside a scrolling panel can be in the viewport yet hidden by the panel's
+  // edge: scroll the panel first.
+  const clipped = await js(`(() => {
+    const el = document.querySelector(${JSON.stringify(selector)});
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    for (let p = el.parentElement; p; p = p.parentElement) {
+      if (getComputedStyle(p).overflowY === "visible") continue;
+      const q = p.getBoundingClientRect();
+      if (r.top < q.top || r.bottom > q.bottom) { el.scrollIntoView({block: "nearest", behavior: "smooth"}); return true; }
+    }
+    return false;
+  })()`);
+  if (clipped) await sleep(900);
   let r = await rect(selector, text);
   if (!r) throw new Error(`Nothing to press: ${selector} ${text || ""}`);
   // Bring the control into view first: a press outside the viewport lands on nothing.
