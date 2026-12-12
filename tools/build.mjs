@@ -71,13 +71,16 @@ if (existsSync(dist)) rmSync(dist, { recursive: true, force: true });
 mkdirSync(dist, { recursive: true });
 
 // 1. The rules desks, from their definitions.
-for (const [file, site] of [["sending-vn.json", "desk-vn"], ["receiving-jp.json", "desk-jp"]]) {
-  run([join(ROOT, "kit", "create-desk.mjs"), join(ROOT, "desks", file), "--out", join(dist, site), "--skill", SKILL], `Desk Kit for ${site}`);
+// Each site's link-preview card (drawn by tools/cards.mjs) is served as og.png.
+const card = (site) => join(ROOT, "docs", "media", "social", `${site}.png`);
+for (const [file, site, origin] of [["sending-vn.json", "desk-vn", origins.SENDING_ORIGIN], ["receiving-jp.json", "desk-jp", origins.RECEIVING_ORIGIN]]) {
+  run([join(ROOT, "kit", "create-desk.mjs"), join(ROOT, "desks", file), "--out", join(dist, site), "--skill", SKILL, "--card", card(site), "--origin", origin], `Desk Kit for ${site}`);
 }
 
 // 2. The fictional agency.
 {
   const out = copySite("agency", "ben_moi_manpower");
+  cpSync(card("agency"), join(out, "og.png"));
   cpSync(join(ROOT, "kit", "template", "fonts"), join(out, "fonts"), { recursive: true });
   const assistantCss = readFileSync(join(SKILL, "templates", "assistant.css"), "utf8").replace(/#2563eb/gi, "#3d3d3d");
   writeFileSync(join(out, "styles.css"), readFileSync(join(out, "styles.css"), "utf8") + "\n/* --- assistant (from the agentify-website skill) --- */\n" + assistantCss);
@@ -87,6 +90,7 @@ for (const [file, site] of [["sending-vn.json", "desk-vn"], ["receiving-jp.json"
 // 3. Soi.
 {
   const out = copySite("soi", "soi");
+  cpSync(card("soi"), join(out, "og.png"));
   // One copy of the rule checker: the kit's, as a browser module.
   writeFileSync(join(out, "js", "rule-shape.js"), readFileSync(join(ROOT, "kit", "lib", "validate-desk.mjs"), "utf8"));
   // The stock chat in the developer console keeps the skill's own styles.

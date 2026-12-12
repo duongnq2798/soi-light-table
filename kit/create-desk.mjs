@@ -2,6 +2,7 @@
 // Desk Kit — publish a set of sourced rules as an open agentic website ("a rules desk").
 //
 //   node kit/create-desk.mjs <desk.json> --out <folder> [--skill <agentify-website folder>]
+//        [--card <image.png> --origin <https://desk.example>]
 //
 // Input: one JSON file with the desk's name, a disclaimer and a list of rules, each quoted
 // word for word from a public source. Output: a static site that
@@ -25,6 +26,8 @@ function parseArgs(argv) {
     if (a === "--out") args.out = argv[++i];
     else if (a === "--skill") args.skill = argv[++i];
     else if (a === "--no-build") args.noBuild = true;
+    else if (a === "--card") args.card = argv[++i];
+    else if (a === "--origin") args.origin = argv[++i];
     else args._.push(a);
   }
   return args;
@@ -55,7 +58,11 @@ function copyTemplate(from, to, values) {
 
 const args = parseArgs(process.argv.slice(2));
 if (!args._[0] || !args.out) {
-  console.error("Usage: node kit/create-desk.mjs <desk.json> --out <folder> [--skill <agentify-website folder>] [--no-build]");
+  console.error("Usage: node kit/create-desk.mjs <desk.json> --out <folder> [--skill <agentify-website folder>] [--no-build] [--card <image.png> --origin <url>]");
+  process.exit(2);
+}
+if (Boolean(args.card) !== Boolean(args.origin)) {
+  console.error("ERROR: --card and --origin go together: a link preview needs the image's full address.");
   process.exit(2);
 }
 const deskPath = resolve(args._[0]);
@@ -78,8 +85,21 @@ const sample = [
   "List every rule you publish, with its source.",
   "Is my own contract legal? (this desk declines: it only quotes published rules)",
 ];
+const attr = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const origin = args.origin ? new URL(args.origin).origin : null;
+// A link preview (Open Graph and X) when a card image is given; nothing otherwise.
+const socialMeta = origin ? [
+  `<meta property="og:type" content="website">`,
+  `<meta property="og:title" content="${attr(desk.brand)}">`,
+  `<meta property="og:description" content="${attr(desk.tagline)}">`,
+  `<meta property="og:url" content="${origin}/">`,
+  `<meta property="og:image" content="${origin}/og.png">`,
+  `<meta property="og:image:alt" content="${attr(`${desk.brand}: ${desk.rules.length} published rules, each quoted word for word.`)}">`,
+  `<meta name="twitter:card" content="summary_large_image">`,
+].map((line) => `  ${line}`).join("\n") + "\n" : "";
 const values = {
   network: desk.network,
+  social_meta: socialMeta,
   front: desk.front || "rules_clerk",
   brand: desk.brand,
   brand_json: JSON.stringify(desk.brand).slice(1, -1),
@@ -106,6 +126,7 @@ const values = {
 if (existsSync(out)) rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 copyTemplate(join(HERE, "template"), out, values);
+if (args.card) cpSync(resolve(args.card), join(out, "og.png"));
 writeFileSync(join(out, "rules.json"), JSON.stringify({
   desk: { name: desk.brand, network: desk.network, scope: desk.scope, disclaimer: desk.disclaimer, as_of: desk.as_of, maintainer: values.maintainer },
   rules: desk.rules,

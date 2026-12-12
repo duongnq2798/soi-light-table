@@ -8,16 +8,18 @@
 
 [![Live site](https://img.shields.io/badge/live-soi--light--table.pages.dev-ffd23f?labelColor=0a101c)](https://soi-light-table.pages.dev)
 [![Open Agentic Web](https://img.shields.io/badge/spec-Open%20Agentic%20Web%20MVP%200.3-16223b)](https://github.com/cognizant-ai-labs/agentic-web/blob/main/docs/worldwide_agentic_web_mvp_spec.md)
-[![Tests](https://img.shields.io/badge/unit%20tests-44%20passing-0b6b58)](tests)
+[![Tests](https://img.shields.io/badge/unit%20tests-45%20passing-0b6b58)](tests)
 [![Licence](https://img.shields.io/badge/licence-Apache--2.0-16223b)](LICENSE)
 
-<a href="https://soi-light-table.pages.dev"><img src="docs/media/hold-the-lamp.gif" alt="Holding the lamp: the dark room lights up and an agent starts reading the contract" width="760"></a>
+<a href="https://soi-light-table.pages.dev"><img src="docs/media/devpost/01-first-screen.png" alt="Soi's first screen: the question 'Is this contract safe to sign?', the lamp to hold, and beside it the first questions from the sample contract" width="820"></a>
 
-**[Open the live site](https://soi-light-table.pages.dev)** · [Desk Kit](kit/README.md) · [Architecture](docs/ARCHITECTURE.md) · [Test report](docs/TEST_REPORT.md)
+**[Open the live site](https://soi-light-table.pages.dev)** · [How it works](#how-it-works) · [Try it](#try-it) · [Desk Kit](kit/README.md) · [Test report](docs/TEST_REPORT.md)
 
 </div>
 
 An entry for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/). Built by one developer in Vietnam.
+
+> **Tiếng Việt.** Soi đọc hợp đồng đi làm việc ở Nhật ngay trong trình duyệt của người lao động, hỏi hai bàn quy định độc lập xem luật Việt Nam và Nhật Bản viết gì, rồi đánh dấu từng điều khoản khác với quy định đã công bố. Công ty phái cử không biết bạn đã kiểm tra. Trang có tiếng Việt: bấm **Tiếng Việt** ở góc trên.
 
 ---
 
@@ -39,14 +41,16 @@ A worker puts a contract on the table: a sample, pasted text, or photos of the p
 
 | | |
 |---|---|
-| <img src="docs/media/01-dark-room.jpg" alt="The first screen: a dark room, a glowing lamp"> | **1. The page opens in a dark room.** The only bright thing is the lamp. Holding it turns the light on and starts the run. |
-| <img src="docs/media/02-sheet-under-light.jpg" alt="The contract on the dark desk, lit by the pointer"> | **2. An agent in the worker's own browser reads the terms.** Names, document numbers, phone numbers and birth dates are replaced with tags before any model sees the text. The page refuses any number that is not written in the clause the model cites. |
-| <img src="docs/media/03-consent-card.jpg" alt="A consent card showing the exact request"> | **3. It asks independent rules desks on other websites,** one for Vietnam and one for Japan. Before each contact, a card shows the address and the exact words that will be sent. Nothing leaves before the worker says yes. |
-| <img src="docs/media/04-marked-contract.jpg" alt="Clauses marked with margin notes"> | **4. Code, not the model, compares.** Each term is checked against a rule quoted word for word from a public source. Notes appear beside the clause, with the numbers, the rule's own words and a link. |
-| <img src="docs/media/05-slip-vietnamese.jpg" alt="The Before you sign slip in Vietnamese"> | **5. The worker gets a page of questions to ask before signing,** in Vietnamese or English, ready to print. |
-| <img src="docs/media/06-negotiation.jpg" alt="Negotiation outcome: 7 changes agreed, 2 still open"> | **6. The worker can ask the agency to change the contract.** One proposal goes to the agency's own assistant; the agency's code answers each point; an arbiter in code settles it. The worker's private limit is never sent. |
+| <img src="docs/media/devpost/01-first-screen.png" alt="The first screen: the question, the lamp, and the sample's first questions"> | **1. The page opens on the worker's own question.** Beside the lamp, the first questions from the sample contract, worked out by the page's own code. Holding the lamp starts a run; the line under it says which model reads. |
+| <img src="docs/media/devpost/02-contract-tags.png" alt="A fictional contract with names and numbers replaced by tags"> | **2. Private details become tags first.** Names, document numbers, phone numbers and birth dates are replaced before any model or other site sees the text. |
+| <img src="docs/media/devpost/03-consent-card.png" alt="A consent card showing the exact request to a rules desk"> | **3. It asks independent rules desks on other websites,** one for Vietnam and one for Japan. Before each contact, a card shows the address and the exact words that will be sent. Nothing leaves before the worker says yes. |
+| <img src="docs/media/devpost/04-agency-card.png" alt="The card before asking the agency's own assistant"> | **4. It asks the agency's own assistant** what a worker pays. That assistant runs in the worker's tab; the contract, the names and any key stay there. |
+| <img src="docs/media/devpost/05-marked-contract.png" alt="Clauses marked with notes: a fee above the ceiling, and the agency's answer against its contract"> | **5. Code, not the model, compares.** 4,800 USD against a 540,000 yen ceiling; the agency's own answer against what it wrote. The page refuses any number that is not written in the clause the model cites. |
+| <img src="docs/media/devpost/06-rule-words.png" alt="A note opened to the rule's own words and its source"> | **6. Every note opens to the rule's own words** and a link to where it was read. |
+| <img src="docs/media/devpost/07-slip-vietnamese.png" alt="The Before you sign slip in Vietnamese"> | **7. The worker gets a page of questions to ask before signing,** in Vietnamese or English, ready to print. |
+| <img src="docs/media/devpost/08-negotiation.png" alt="Negotiation outcome: points agreed and points still open"> | **8. The worker can ask the agency to change the contract.** One proposal goes to the agency's assistant, the agency's code answers each point, and an arbiter in code settles it. The worker's private limit is never sent. |
 
-It also cross-checks the agency: Soi asks the agency's own assistant what a worker pays, and shows where its answer differs from what it wrote in the contract.
+All screenshots come from one run on the live site with the site's reader (a real model, Claude Haiku), taken on 10 December 2026. `node tools/screenshots.mjs` retakes them, and keeps the old ones if the run falls back to the scripted demo.
 
 ## Why this needs an open agentic web
 
@@ -91,7 +95,12 @@ Four independent origins, all static:
 | [receiving-rules-jp.pages.dev](https://receiving-rules-jp.pages.dev) | Rules desk for Japan, 12 rules, unofficial | `receiving_rules_jp` |
 | [ben-moi-manpower-demo.pages.dev](https://ben-moi-manpower-demo.pages.dev) | A fictional agency, the counterparty in the sample | `ben_moi_manpower` |
 
-<img src="docs/media/07-rules-desk.jpg" alt="A rules desk page: each rule with the source's own words and a link" width="100%">
+Each site has its own link-preview card, drawn from the project's own data by `node tools/cards.mjs` (the rule counts, a quoted rule, the agency's two figures):
+
+| | |
+|---|---|
+| <a href="https://soi-light-table.pages.dev"><img src="docs/media/social/soi.png" alt="Soi card: Is this contract safe to sign?"></a> | <a href="https://sending-rules-vn.pages.dev"><img src="docs/media/social/desk-vn.png" alt="Rules desk for Vietnam card"></a> |
+| <a href="https://receiving-rules-jp.pages.dev"><img src="docs/media/social/desk-jp.png" alt="Rules desk for Japan card"></a> | <a href="https://ben-moi-manpower-demo.pages.dev"><img src="docs/media/social/agency.png" alt="Fictional agency card"></a> |
 
 ### What the model does, and what code does
 
@@ -117,15 +126,21 @@ Details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/S
 
 **In the browser, no key, a little over a minute:**
 
-1. Open <https://soi-light-table.pages.dev>.
+<img src="docs/media/devpost/10-phone-vietnamese.png" alt="The first screen on a phone, in Vietnamese" width="240" align="right">
+
+1. Open <https://soi-light-table.pages.dev> (on a phone too; **Tiếng Việt** switches the language).
 2. Press and hold the lamp (or focus it and press Enter).
 3. Read each card and press **Ask**. There are three.
 4. Scroll the marked contract, then the **Before you sign** slip.
 5. On the slip, press **Send the proposal** to see the negotiation.
 
+If the day's free allowance is used up, the page says so and runs a labelled scripted demo instead.
+
 **Your own contract:** press **Paste your own**. Paste text, or choose photos or a PDF and press **Read the pages into text**, then check the text against your paper. A photo cannot have names removed before it is read; the dialog says so.
 
 **Your own model:** press **AI model**, add a key for any OpenAI-compatible provider that accepts browser calls, and save. The page then talks to your provider directly.
+
+<br clear="right">
 
 ## Run it locally
 
@@ -141,10 +156,11 @@ node tools/serve.mjs           # serves them on four local origins
 Open <http://127.0.0.1:8080/>. Locally the default router is a scripted stand-in (no AI, no network), so the two samples run offline; everything else is the real runtime.
 
 ```shell
-node --test "tests/*.test.mjs"            # 44 unit tests
+node --test "tests/*.test.mjs"            # 45 unit tests
 node tools/build.mjs prod --check          # official build_network.mjs --check on all four networks
 node tools/eval-reader.mjs --hard          # real-model reading evaluation (needs ANTHROPIC_API_KEY in .env)
 node tools/eval-flow.mjs                   # real-model evaluation of the desk, agency and negotiation steps
+node tools/cards.mjs                       # redraws the four link-preview cards (needs Chrome)
 ```
 
 ## Repository layout
@@ -156,9 +172,9 @@ desks/              the two desk definitions: rules quoted from public sources
 kit/                Desk Kit: turns a desk definition into a callable agentic website
 workers/soi-reader/ the site's free reader: a small proxy with a daily allowance
 vendor/             the organisers' agentify-website skill and runtime, unchanged
-tools/              build, local server, evaluations, video tooling
+tools/              build, local server, evaluations, screenshots, link cards, video tooling
 tests/              unit tests and the hard contract corpus
-docs/               research, architecture, security, compliance, test report
+docs/               research, architecture, security, compliance, test report, media
 ```
 
 ## What was measured
@@ -167,7 +183,7 @@ docs/               research, architecture, security, compliance, test report
 |---|---|
 | Official `build_network.mjs --check` | Passes for all four networks (one optional warning: no CRUSE block) |
 | Official `check_partner.mjs` on the live network URLs | OK for all four |
-| Unit tests | 44 of 44 |
+| Unit tests | 45 of 45 |
 | Real model in the browser, live sites, no key | Full run correct: 7 + 12 rules applied, 12 points on the slip, 21 model calls, 72.5 s |
 | Reading, two Claude models, nine test contracts | 62 of 62 facts each, after two defects the evaluation found were fixed |
 | Desk, agency and negotiation steps, two Claude models | All protocol checks pass; no private detail in any outgoing request |

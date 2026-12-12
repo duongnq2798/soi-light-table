@@ -39,7 +39,9 @@ the network).
    Netlify), or set the same headers another way.
 
 Options: `--skill <folder>` points at another copy of the agentify-website skill;
-`--no-build` writes the files without running the official build.
+`--no-build` writes the files without running the official build; `--card <image.png>
+--origin <https://your-desk.example>` adds a link preview (Open Graph and X): the image is
+served as `og.png` and the page's head points at it by its full address.
 
 ## The desk definition
 

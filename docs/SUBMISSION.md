@@ -285,3 +285,4 @@ slip's first questions beside the lamp, four short facts, plain or technical lim
   "not tested" lines. The site's own reader has been run in the browser; BYOK has not.
 - Confirm the repository link.
 - Keep the four sites live until 18 January 2027, 17:00 PT.
+- Posts for X, Telegram and Facebook, with a card for each site: [SOCIAL.md](SOCIAL.md).
