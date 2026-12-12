@@ -451,10 +451,61 @@ dialog.confirm details { margin-bottom: 1rem; font-size: 0.875rem; }
    Holding the lamp turns the light on, and it stays on for the visit. "dark" means the
    lamp has not been held yet; "lit" means it has. Erasing the case turns it off again. */
 html { transition: background-color 900ms ease-out; }
+/* --- photo sections ------------------------------------------------------------------
+   Illustrations of who the slip is for. Each photo carries an "Illustration" tag, and the
+   cards on it are slips of paper: always light, numbers in the Ledger voice. */
+.stories { margin-top: clamp(3rem, 2rem + 4vw, 6rem); display: grid; gap: clamp(3.5rem, 2rem + 5vw, 7rem); border-top: 1px solid var(--line-strong); padding-top: clamp(2.5rem, 1.5rem + 3vw, 4.5rem); }
+.story { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 56rem) {
+  .story { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: clamp(3rem, 1rem + 5vw, 6rem); }
+  .story-family { grid-template-columns: minmax(0, 30rem) minmax(0, 1fr); }
+  .story-family .story-photo { order: -1; }
+  .story-crowd { grid-template-columns: minmax(0, 1fr) minmax(0, 34rem); }
+}
+.story-kicker { font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.02em; color: var(--muted); }
+.story h2 { margin-top: 0.5rem; font-family: var(--proclaim); font-weight: 650; font-size: clamp(1.875rem, 1.2rem + 2.6vw, 3.25rem); line-height: 1.04; letter-spacing: -0.02em; }
+:lang(vi) .story h2 { line-height: 1.16; letter-spacing: -0.015em; }
+.story-text > p:not(.story-kicker) { margin-top: 1rem; max-width: 54ch; font-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem); line-height: 1.6; }
+.story-text > p.story-source { font-size: 0.8125rem; line-height: 1.5; color: var(--muted); }
+.story-photo { position: relative; margin: 0; }
+.story-photo > img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 1.25rem; background: var(--table-2); }
+.photo-tag { position: absolute; top: 0.75rem; left: 0.75rem; padding: 0.125rem 0.625rem; border-radius: 999px; background: rgba(10, 16, 28, 0.72); color: #eef2f7; font-size: 0.75rem; line-height: 1.6; }
+.float-cards { display: grid; gap: 0.75rem; margin: -3.5rem 0.75rem 0; position: relative; }
+@media (min-width: 56rem) {
+  .float-cards { position: absolute; margin: 0; width: min(21rem, 78%); right: -2.5rem; bottom: 2.5rem; }
+  .story-family .float-cards { right: -3rem; bottom: 2rem; }
+}
+.float-card {
+  --ink: #16223b; --muted: #4a566f; --line: #cbd5d0; --table: #e6edea;
+  display: grid; grid-template-columns: 1.375rem minmax(0, 1fr); gap: 0.75rem; align-items: start;
+  padding: 0.875rem 1rem; border-radius: 1rem; background: #fdfefc; color: var(--ink);
+  border: 1px solid var(--line); box-shadow: 0 1px 2px rgba(10, 16, 28, 0.12), 0 14px 36px rgba(10, 16, 28, 0.28);
+}
+.float-card .seal { width: 1.375rem; height: 1.375rem; margin-top: 0.125rem; }
+.float-card .seal::before { background: #ffd23f; }
+.float-body { display: grid; gap: 0.125rem; min-width: 0; }
+.float-kicker { font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
+.float-big { font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem); line-height: 1.15; }
+.float-line { font-size: 0.9375rem; line-height: 1.4; }
+.float-strong { font-weight: 600; }
+.float-question { font-size: 0.9375rem; line-height: 1.5; font-weight: 500; }
+.float-ref { margin-top: 0.25rem; font-size: 0.75rem; color: var(--muted); }
+.crowd-title { display: grid; gap: 0.5rem; }
+.crowd-number { font-family: var(--proclaim); font-weight: 720; font-size: clamp(3.25rem, 2rem + 6vw, 6.5rem); line-height: 0.95; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; width: fit-content; box-shadow: inset 0 -0.16em 0 var(--lamp); }
+.crowd-label { font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem); line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; }
+:lang(vi) .crowd-label { line-height: 1.4; }
+.story-cta { display: inline-flex; align-items: center; margin-top: 1.5rem; text-decoration: none; }
+.mosaic { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; padding-bottom: 2rem; }
+.mosaic img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 0.875rem; background: var(--table-2); }
+.mosaic li:nth-child(3n + 2) { transform: translateY(2rem); }
+.story-credits { font-size: 0.75rem; line-height: 1.6; color: var(--muted); max-width: 80ch; }
+.story-credits a { color: inherit; }
+@media print { .stories { display: none; } }
+
 html[data-room="dark"] { background: #0a101c; }
-.proof, .top, .hero, .limits, .foot { transition: color 900ms ease-out, border-color 900ms ease-out; }
+.proof, .top, .hero, .limits, .stories, .foot { transition: color 900ms ease-out, border-color 900ms ease-out; }
 html[data-room="dark"] .proof, html[data-room="dark"] .top, html[data-room="dark"] .hero,
-html[data-room="dark"] .limits, html[data-room="dark"] .foot {
+html[data-room="dark"] .limits, html[data-room="dark"] .stories, html[data-room="dark"] .foot {
   --ink: #eef2f7; --muted: #a9b6cc; --sheet: #101a2c; --table-2: #17223a; --line: #263249; --line-strong: #5a6884;
   color: var(--ink);
 }
@@ -471,5 +522,5 @@ html[data-room="dark"] .table { box-shadow: 0 0 0 1px #1c2740; }
   html[data-room="dark"] .lamp-ring { animation: waiting 2.6s ease-in-out infinite; }
 }
 @keyframes waiting { 0%, 100% { opacity: 1; } 50% { opacity: 0.62; } }
-@media (prefers-reduced-motion: reduce) { html, .proof, .top, .hero, .limits, .foot { transition-duration: 120ms; } }
+@media (prefers-reduced-motion: reduce) { html, .proof, .top, .hero, .limits, .stories, .foot { transition-duration: 120ms; } }
 @media print { html[data-room="dark"] { background: #fff; } }

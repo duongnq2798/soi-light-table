@@ -29,6 +29,7 @@
   <link rel="modulepreload" href="js/redact.js">
   <link rel="modulepreload" href="js/samples.js">
   <link rel="modulepreload" href="js/preview.js">
+  <link rel="modulepreload" href="js/facts.js">
   <link rel="modulepreload" href="js/messages.js">
   <link rel="modulepreload" href="js/config.js">
   <link rel="modulepreload" href="js/rule-shape.js">
@@ -129,6 +130,59 @@
     </section>
 
     <section id="slip" class="slip" aria-labelledby="slip-title" hidden></section>
+
+    <section id="stories" class="stories" aria-labelledby="people-title">
+      <div class="story story-worker">
+        <div class="story-text">
+          <p id="people-kicker" class="story-kicker">Who signs</p>
+          <h2 id="people-title">The person who signs is the one least able to check.</h2>
+          <p id="people-text"></p>
+          <p id="people-note" class="story-source"></p>
+        </div>
+        <figure class="story-photo">
+          <img id="img-worker" src="img/worker-1000.webp" srcset="img/worker-600.webp 600w, img/worker-1000.webp 1000w" sizes="(min-width: 56rem) 30rem, 92vw" width="1000" height="1250" alt="" loading="lazy" decoding="async">
+          <figcaption class="photo-tag" data-tag></figcaption>
+          <div id="people-cards" class="float-cards"></div>
+        </figure>
+      </div>
+
+      <div class="story story-family">
+        <div class="story-text">
+          <p id="family-kicker" class="story-kicker">Who lives with it</p>
+          <h2 id="family-title">Often the family lends the money.</h2>
+          <p id="family-text"></p>
+          <p id="family-source" class="story-source"></p>
+        </div>
+        <figure class="story-photo">
+          <img id="img-family" src="img/family-1000.webp" srcset="img/family-600.webp 600w, img/family-1000.webp 1000w" sizes="(min-width: 56rem) 30rem, 92vw" width="1000" height="1250" alt="" loading="lazy" decoding="async">
+          <figcaption class="photo-tag" data-tag></figcaption>
+          <div id="family-cards" class="float-cards"></div>
+        </figure>
+      </div>
+
+      <div class="story story-crowd">
+        <div class="story-text">
+          <p id="crowd-kicker" class="story-kicker">How many</p>
+          <h2 id="crowd-title" class="crowd-title"><span id="crowd-number" class="crowd-number"></span> <span id="crowd-label" class="crowd-label"></span></h2>
+          <p id="crowd-source" class="story-source"></p>
+          <p id="crowd-text"></p>
+          <a id="crowd-cta" class="btn btn-primary story-cta" href="https://github.com/duongnq2798/soi-light-table/tree/main/kit" rel="noopener noreferrer" target="_blank">Publish a rules desk with Desk Kit</a>
+        </div>
+        <figure class="story-photo mosaic-wrap">
+          <ul id="mosaic" class="mosaic">
+            <li><img src="img/grid-flower-woman.webp" width="480" height="600" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="img/grid-embroidery.webp" width="480" height="600" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="img/grid-workshop.webp" width="480" height="600" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="img/grid-textile.webp" width="480" height="600" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="img/grid-flower-farmer.webp" width="480" height="600" alt="" loading="lazy" decoding="async"></li>
+            <li><img src="img/grid-metal.webp" width="480" height="600" alt="" loading="lazy" decoding="async"></li>
+          </ul>
+          <figcaption class="photo-tag" data-tag></figcaption>
+        </figure>
+      </div>
+
+      <p id="story-credits" class="story-credits"></p>
+    </section>
 
     <section id="limits" class="limits" aria-labelledby="limits-title">
       <div class="level" role="group" aria-labelledby="level-label">

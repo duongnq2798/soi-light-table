@@ -10,6 +10,7 @@ import { SAMPLES, FX, sampleById } from "./samples.js";
 import { M, fmt, glue, LANGS } from "./messages.js";
 import { CONFIG } from "./config.js";
 import { PREVIEW } from "./preview.js";
+import { FACTS, PHOTOS } from "./facts.js";
 import { Pages } from "./pages.js";
 
 const HOLD_MS = 600;
@@ -399,6 +400,7 @@ export class Page {
     this.renderSheet();
     this.renderSlip();
     this.renderPreview();
+    this.renderStories();
   }
 
   renderChrome() {
@@ -965,6 +967,70 @@ export class Page {
       ...body,
       h("p", { class: "preview-proof", text: this.t("preview_proof", { date: [...new Set(Object.values(PREVIEW.as_of))].map((iso) => this.day(iso)).join(" / ") }) }),
     );
+  }
+
+  /**
+   * The photo sections below the table. The photos are illustrations; every number on them
+   * is the first sample's own result (tools/preview.mjs) or a published figure (facts.js).
+   */
+  renderStories() {
+    const root = document.querySelector("#stories");
+    if (!root) return;
+    const set = (selector, text) => { const node = root.querySelector(selector); if (node) node.textContent = glue(text); };
+    const count = (value) => new Intl.NumberFormat(this.lang === "vi" ? "vi-VN" : "en-US").format(value);
+    const sample = PREVIEW.samples[SAMPLES[0].id];
+    const item = (term) => sample?.items.find((i) => i.term === term);
+    const card = (seal, ...body) => h("div", { class: "float-card" }, h("span", { class: `seal seal-${seal}`, "aria-hidden": "true" }), h("div", { class: "float-body" }, ...body));
+    const ref = (i) => h("p", { class: "float-ref" }, this.t("clause_ref", { n: i.clause.replace(/^c/, "") }), " · ", h("a", { href: i.rule.source.url, rel: "noopener noreferrer", target: "_blank", text: i.rule.source.locator }));
+
+    for (const tag of root.querySelectorAll("[data-tag]")) tag.textContent = this.t("photo_tag");
+    set("#people-kicker", this.t("people_kicker"));
+    set("#people-title", this.t("people_title"));
+    set("#people-text", this.t("people_text"));
+    set("#people-note", this.t("people_note"));
+    root.querySelector("#img-worker")?.setAttribute("alt", this.t("alt_worker"));
+    const service = item("service");
+    const passport = item("passport_held");
+    root.querySelector("#people-cards")?.replaceChildren(...[
+      service && card(CONFIG.desks[service.desk].seal,
+        h("p", { class: "float-kicker", text: this.t(`term_${service.term}`) }),
+        h("p", { class: "float-big ledger", text: this.money(service.numbers.charged, service.numbers.currency) }),
+        h("p", { class: "float-line", text: `${this.t("n_ceiling")}: ${this.money(service.numbers.limit, service.numbers.currency)}` }),
+        ref(service)),
+      passport && card(CONFIG.desks[passport.desk].seal,
+        h("p", { class: "float-kicker", text: this.t(`term_${passport.term}`) }),
+        h("p", { class: "float-line float-strong", text: this.t(`v_${passport.verdict}`) }),
+        ref(passport)),
+    ].filter(Boolean));
+
+    const fee = FACTS.vn_intern_fee_average;
+    set("#family-kicker", this.t("family_kicker"));
+    set("#family-title", this.t("family_title"));
+    set("#family-text", this.t("family_text", { amount: this.money(fee.value, fee.currency) }));
+    set("#family-source", this.t("family_source", { n: count(fee.respondents), source: fee.source[this.lang] }));
+    root.querySelector("#img-family")?.setAttribute("alt", this.t("alt_family"));
+    const first = sample?.raise ? sample.items[0] : null;
+    root.querySelector("#family-cards")?.replaceChildren(...(first ? [card(CONFIG.desks[first.desk].seal,
+      h("p", { class: "float-kicker", text: this.t("family_card_kicker") }),
+      h("p", { class: "float-question", text: this.question({ verdict: first.verdict, term: first.term, items: [{ finding: { verdict: first.verdict, numbers: first.numbers, clause: first.clause, desk: first.desk } }] }, sample.months) }),
+      ref(first))] : []));
+
+    const crowd = FACTS.vn_workers_in_japan;
+    set("#crowd-kicker", this.t("crowd_kicker"));
+    set("#crowd-number", count(crowd.value));
+    set("#crowd-label", this.t("crowd_label"));
+    set("#crowd-source", this.t("crowd_source", { source: crowd.source[this.lang] }));
+    set("#crowd-text", this.t("crowd_text"));
+    set("#crowd-cta", this.t("crowd_cta"));
+    const alts = M[this.lang].alt_grid;
+    root.querySelectorAll("#mosaic img").forEach((img, index) => img.setAttribute("alt", alts[index] || ""));
+
+    const names = [...new Map(PHOTOS.map((p) => [p.by, p])).values()];
+    const credits = root.querySelector("#story-credits");
+    if (credits) {
+      const [before, after] = this.t("credits").split("{names}");
+      credits.replaceChildren(before, ...names.flatMap((p, index) => [index ? ", " : "", h("a", { href: p.url, rel: "noopener noreferrer", target: "_blank", text: `${p.by} (${p.site})` })]), after);
+    }
   }
 
   saveSlip() {
