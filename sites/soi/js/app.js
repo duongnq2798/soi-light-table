@@ -82,6 +82,11 @@ export class Page {
     return fmt(M[this.lang][key] ?? key, params);
   }
 
+  /** The model the visitor's own setup uses. callerModel() is the network file's model, not theirs. */
+  modelName() {
+    return this.engine?.modelOverride || this.engine?.callerModel?.() || "";
+  }
+
   /** "scripted" while the keyless demo router answers; "model" once the visitor's own model does. */
   readerKind() {
     const llm = this.engine?.top?.llm;
@@ -468,13 +473,14 @@ export class Page {
     if (reader) {
       const kind = this.readerKind();
       const llm = this.engine?.top?.llm;
-      reader.replaceChildren(
+      // replaceChildren() writes a null as the text "null": leave the button out instead.
+      reader.replaceChildren(...[
         kind === "funded" ? this.t("reader_funded")
           : kind === "scripted" ? (this.route.kind === "scripted" && this.route.reason ? this.t("reader_fallback", { why: this.route.reason }) : this.t("reader_scripted"))
-            : this.t("reader_model", { model: this.engine?.callerModel?.() || "your model", host: Page.hostOf(llm?.baseUrl) }),
-        " ",
+            : this.t("reader_model", { model: this.modelName() || "your model", host: Page.hostOf(llm?.baseUrl) }),
+        kind !== "model" ? " " : null,
         kind !== "model" ? h("button", { class: "linklike", type: "button", text: this.t("reader_switch"), onclick: () => this.openConsole() }) : null,
-      );
+      ].filter((part) => part !== null));
     }
   }
 
@@ -888,7 +894,7 @@ export class Page {
       h("span", { text: rule.plain[this.lang] || rule.plain.en }), " ",
       h("a", { class: "slip-source", href: rule.source.url, rel: "noopener noreferrer", target: "_blank", text: `${rule.source.title}, ${rule.source.locator}` }));
     const kind = this.readerKind();
-    const reader = kind === "scripted" ? this.t("slip_reader_scripted") : this.t("slip_reader_model", { model: kind === "funded" ? "claude-haiku-5-5" : this.engine?.callerModel?.() || "model" });
+    const reader = kind === "scripted" ? this.t("slip_reader_scripted") : this.t("slip_reader_model", { model: kind === "funded" ? "claude-haiku-5-5" : this.modelName() || "model" });
     slip.hidden = false;
     slip.replaceChildren(...[
       h("h2", { id: "slip-title", tabindex: "-1", text: this.t("slip_title") }),

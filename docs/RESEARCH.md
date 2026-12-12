@@ -11,7 +11,10 @@ Source: https://cognizant-agenticweb.devpost.com/ and its Rules, Resources and U
   Cognizant AI Lab, Mozilla, NANDA (MIT Media Lab), AWS, UT Austin School of Computing, AI Commons.
 - **Submission period:** 11 Nov 2026 (8:00 pm PT) to 11 Jan 2027 (8:00 am PT).
   Judging: 11–18 Jan 2027. Winners announced on or around 19 Jan 2027.
-- **Prizes:** first 5,000 USD + 1,500 USD Otari credits; second 3,000 USD; third 2,000 USD.
+- **Prizes:** first 5,000 USD + 1,500 USD Otari credits; second 3,000 USD + 750 USD Otari
+  credits; third 2,000 USD + 500 USD Otari credits; an employee prize of 250 USD Otari credits.
+  No tracks; a submission can win at most one prize. An entrant may submit more than once,
+  if each submission is unique and substantially different (rules page, read 12 December).
 - **Eligibility:** individuals at the age of majority, teams, organisations. Vietnam is not
   among the excluded jurisdictions.
 - **Judges:** Babak Hodjat (Chief AI Officer, Cognizant), Ramesh Raskar (MIT, Project NANDA),

@@ -37,8 +37,9 @@ A full run on the live sites through the site's reader took 72.5 s on 6 December
 scripts in `tools/`, through Anthropic's API: `claude-haiku-5-5` and `claude-sonnet-5-5`
 both read 9 fictional contracts with 62 of 62 facts correct and passed every check of the
 flow evaluation (figures under "The four judging criteria" and in
-[TEST_REPORT.md](TEST_REPORT.md)). Not run: the in-browser flow with a visitor's own key
-(BYOK).
+[TEST_REPORT.md](TEST_REPORT.md)). With a visitor's own key (BYOK), one full run on the
+live site on 12 December through OpenRouter (`nvidia/nemotron-3.5-super-vl:free`, a free
+model) gave the same 12 points and the same negotiation outcome, in 104 s to the slip.
 
 ## Inspiration
 
@@ -167,7 +168,7 @@ the consent card shows the exact line before it goes.
 
 - Hard contracts written by someone else, so the reading is measured independently.
 - A neutral origin for the arbiter, instead of the worker's own page.
-- A run in the browser on the live site with a visitor's own key (BYOK).
+- More runs with visitors' own keys and other models, including a request through Otari.
 - Desks for more corridors and for fair-recruitment principles.
 - Let a worker add a desk by URL.
 - Invite organisations that hold the rules to publish their own desks.
@@ -186,7 +187,7 @@ the official `build_network.mjs --check` and `check_partner.mjs`. The run uses i
 delegation, six site actions with effect classes, three cross-origin peer networks,
 bridge reads, consent before every contact, a closed peer policy and a default router
 plus BYOK. A deterministic arbiter in plain code settles a negotiation between the
-worker's page and the agency's code; no model decides anything in it. 44 unit tests
+worker's page and the agency's code; no model decides anything in it. 45 unit tests
 cover the comparison, redaction, fail-closed paths and the arbiter.
 
 The model path was measured with a real key through Anthropic's API, using the
@@ -205,8 +206,8 @@ key: the full run on the problem sample gave the same 12 points as the scripts, 
 negotiation ended "7 changes agreed, 2 still open".
 
 Limits: the contracts were written by the builder and the product was fixed until they
-passed; one run per model and case. The in-browser flow with a visitor's own key (BYOK)
-has not been run; the docs say so.
+passed; one run per model and case. With a visitor's own key the in-browser flow was run
+once, through OpenRouter with a free model.
 
 **Design.** One picture carried through the product: a sheet on a light table. One
 action with a ritual: hold the lamp. The agents mark the contract; the chat is in a
@@ -237,13 +238,19 @@ built and checked with the official script. Documentation in `kit/README.md`.
 
 ## Otari
 
-TODO for the entrant. Hosted Otari is the configured bring-your-own-key router
-(`byok_router`), but it was not exercised with a real key during development. The
-provider exercised with a real key was Anthropic's API, not Otari, through the
-evaluation scripts and the site's own reader. Before
-submitting: test with an Otari key, then give the Otari account e-mail on the form and
-write one or two sentences on a problem met and how Otari could improve. If Otari is not
-tested, answer that the project does not use Otari.
+Otari account e-mail: entered on the form by the entrant.
+
+Problem and suggestion, for the form:
+
+> Otari is Soi's default bring-your-own-key router, with "Connect with Otari" built in. I
+> connected a new account during testing; the first request returned HTTP 402
+> ("Insufficient funds ($0.00)") because the consent screen issued a key without saying
+> the workspace balance was zero. Showing the balance, or a top-up step, on the consent
+> screen would avoid that surprise.
+
+What was run: the sign-in and key worked and the page showed Otari's refusal as it came.
+No model call went through Otari (the account had no balance); the BYOK run that did
+complete used OpenRouter. See TEST_REPORT.md, "A visitor's own key in the browser".
 
 ## Agentic websites list
 
@@ -281,8 +288,7 @@ slip's first questions beside the lamp, four short facts, plain or technical lim
 
 - Video recorded and uploaded: https://youtu.be/cOQUxIO8oA0 (1:55, the entrant's own voice, English subtitles, no music).
 - Run the organizers' validator when it is released.
-- Optional: run once on the live site with your own model key (BYOK) and update the
-  "not tested" lines. The site's own reader has been run in the browser; BYOK has not.
+- BYOK run on the live site: done on 12 December through OpenRouter (TEST_REPORT.md).
 - Confirm the repository link.
 - Keep the four sites live until 18 January 2027, 17:00 PT.
 - Posts for X, Telegram and Facebook, with a card for each site: [SOCIAL.md](SOCIAL.md).

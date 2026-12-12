@@ -7,7 +7,7 @@ own) and the desktop app's built-in browser pane.
 
 | Check | Result |
 | --- | --- |
-| Unit tests | 44 of 44 pass |
+| Unit tests | 45 of 45 pass |
 | Official `build_network.mjs --check`, four networks, local and prod builds | Pass. One optional warning each: no CRUSE block |
 | Official `check_partner.mjs` on the four live network URLs | OK for all four. One warning each: the host redirects `/bridge/action-bridge.html` to `/bridge/action-bridge`; the runtime follows it |
 | Live CORS headers (curl) | `Access-Control-Allow-Origin: *` on manifests, network files and `rules.json` |
@@ -15,7 +15,7 @@ own) and the desktop app's built-in browser pane.
 | Negotiation (arbiter), local, four origins, keyless | Pass: 9 points proposed, 7 agreed, 2 open. Not re-run on the live deployment |
 | Reading with a real model, 9 fictional contracts (script) | `claude-haiku-5-5` 62/62 facts; `claude-sonnet-5-5` 62/62 facts |
 | Flow with a real model (script, browser stood in for) | `claude-haiku-5-5` 9/9 and 5/5 checks; `claude-sonnet-5-5` 9/9 and 5/5 checks |
-| In-browser run on the live site with a real model key | Not tested |
+| In-browser run on the live site with a visitor's own key (BYOK) | Pass, 12 December: OpenRouter, `nvidia/nemotron-3.5-super-vl:free`; same 12 points and the same negotiation outcome as the site's reader. Otari connected, but its first request was refused for a zero balance |
 | Lighthouse, axe | Not run |
 
 ## Unit tests
@@ -202,7 +202,8 @@ the word "legal", which flagged "not legal advice". It now counts only judgement
   instructions are absent.
 - The reading step is preloaded in the flow evaluation. Reading is measured only by
   the reading script.
-- The in-browser flow on the live site with a real key has still not been run by anyone.
+- The in-browser flow on the live site with a visitor's own key was run once, on 12 December
+  (see "A visitor's own key in the browser" below).
 
 Result files: `docs/reader-eval.json`, `docs/reader-eval-hard.json`,
 `docs/flow-eval.json`.
@@ -218,11 +219,11 @@ Result files: `docs/reader-eval.json`, `docs/reader-eval-hard.json`,
 
 ## Not tested
 
-- A visitor's own key in the browser (BYOK) on the live site. In the browser, only the
-  site's reader (`claude-haiku-5-5` behind `workers/soi-reader`) has been run; see
-  "Real model in the browser" below.
-- Models other than `claude-haiku-5-5` and `claude-sonnet-5-5`, and providers other than
-  Anthropic's API. Hosted Otari, the configured BYOK router, was not exercised.
+- A request through hosted Otari, the configured BYOK router: "Connect with Otari" gave the
+  page a key, but the account had no balance, so no model call went through (see "A
+  visitor's own key in the browser" below).
+- In the evaluation scripts, models other than `claude-haiku-5-5` and `claude-sonnet-5-5`,
+  and providers other than Anthropic's API.
 - Contracts not written by the builder, and real contracts.
 - More than one run per model and case.
 - Print output of the slip.
@@ -347,3 +348,20 @@ The reader's allowance is per visitor address per UTC day (120 model calls). Thr
 runs for screenshots, after the day's earlier testing from the same address, used it up:
 the third run fell back to the labelled scripted demo, as designed. `tools/screenshots.mjs`
 now checks the slip's reader line and keeps the old screenshots if a run was scripted.
+
+## A visitor's own key in the browser (12 December 2026)
+
+Run in real Chrome on https://soi-light-table.pages.dev with the entrant's own accounts,
+connected through the page's "Connect with ..." buttons (the runtime's OAuth sign-in; the
+key stays in the browser). Sample "An offer with problems", one run.
+
+| Provider and model | Result | Time |
+| --- | --- | --- |
+| Otari, `alibaba/qwen3.8-flash` | Sign-in and key: worked; the page said "Agents ready on your model". First request: HTTP 402, "Insufficient funds ($0.00)", because the new account had no balance. The page stopped and showed Otari's own message under the lamp | |
+| OpenRouter, `google/gemma-4-31b-it:free` | HTTP 429 from the free model's provider, twice a minute apart. The page stopped and said to wait or choose another provider | |
+| OpenRouter, `nvidia/nemotron-3.5-super-vl:free` | Read: 3 amounts, 4 practices. Vietnam desk: 7 rules applied, 4 to raise. Japan desk: 12 applied, 6 to raise. Agency: 3 differences (3,600 USD said, 6,300 USD written). Slip: 12 points. Negotiation: 9 points proposed, 7 agreed, 2 open; service charge 520,000 yen. The same as the site's reader on 6 December | 104.4 s to the slip; negotiation 10.1 s |
+
+Two defects found and fixed: the line under the lamp ended in the word "null" when a
+visitor's own model was in use, and it named the network file's model
+(`alibaba/qwen3.8-flash`) instead of the visitor's chosen one. Both lines now name the
+model the visitor's setup uses (`Page.modelName()` in `sites/soi/js/app.js`).
